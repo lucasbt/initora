@@ -70,17 +70,21 @@ _install_graphics() {
     return 0
   fi
 
-  if grep -qi 'Intel' <<< "$gpus"; then
+  # Match the PCI vendor ID: vendor names are unreliable ("ATI" is also part of
+  # "VGA compatible controller")
+  if grep -qi '\[8086:' <<< "$gpus"; then
     log_info "Intel GPU detected — installing iHD VA-API driver"
     dnf_install intel-media-driver libva libva-utils
   fi
 
-  if grep -qiE 'AMD|ATI' <<< "$gpus"; then
+  if grep -qi '\[1002:' <<< "$gpus"; then
     log_info "AMD GPU detected — installing Mesa VA-API drivers"
-    dnf_install mesa-va-drivers mesa-vdpau-drivers
+    # The RPM Fusion build adds H.264/H.265. mesa-vdpau-drivers only exists on
+    # older releases and is skipped where unavailable.
+    dnf_install mesa-va-drivers-freeworld mesa-vdpau-drivers
   fi
 
-  if grep -qi 'NVIDIA' <<< "$gpus"; then
+  if grep -qi '\[10de:' <<< "$gpus"; then
     _install_nvidia
   fi
 
