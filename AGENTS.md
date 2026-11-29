@@ -15,5 +15,7 @@ Essentials:
 - Every `data-i18n` key exists in both `en` and `pt`, and the HTML default text
   is identical to the `en` entry.
 - When `styles.css` changes, increment `styles.css?v=N` in `index.html`.
+- Icons are inline Font Awesome Free SVGs (class `icon`); do not add an icon
+  library or CDN.
 - Preview with `python3 -m http.server 8000`.
 - This file is excluded from the published site in `_config.yml`.
