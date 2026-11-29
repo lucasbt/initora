@@ -334,7 +334,7 @@ PODMANEOF
 
   if ! sudo -u "$user" XDG_RUNTIME_DIR="$xdg_runtime_dir" \
       systemctl --user is-enabled podman.socket &>/dev/null; then
-    loginctl enable-linger "$user" 2>/dev/null || true
+    run_as_root loginctl enable-linger "$user" 2>/dev/null || true
     sudo -u "$user" XDG_RUNTIME_DIR="$xdg_runtime_dir" \
       systemctl --user enable --now podman.socket 2>/dev/null || true
     log_info "Podman socket enabled for user $user"

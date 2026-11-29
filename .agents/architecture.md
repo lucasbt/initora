@@ -90,6 +90,9 @@ run; later calls return immediately.
 already root, otherwise via `sudo`. `initora update` calls `initialize_sudo`
 before applying migrations because migrations may need root.
 
+All privileged operations go through `run_as_root`, so authentication happens
+only in the terminal; commands left to polkit would open a desktop dialog.
+
 ## Cleanup
 
 After a successful action, `cleanup()` deletes everything in `$CACHE_DIR` except

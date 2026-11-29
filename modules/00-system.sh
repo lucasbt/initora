@@ -42,8 +42,10 @@ _configure_firmware() {
   # Firmware (se fwupdmgr disponível)
   if has_cmd fwupdmgr; then
     log_info "Checking firmware updates..."
-    fwupdmgr refresh --force  2>/dev/null || true
-    fwupdmgr update -y        2>/dev/null || true
+    # sudo avoids a desktop (polkit) dialog. --no-reboot-check keeps -y from
+    # rebooting the machine in the middle of the setup.
+    run_as_root fwupdmgr refresh --force 2>/dev/null || true
+    run_as_root fwupdmgr update -y --no-reboot-check 2>/dev/null || true
   fi
 
   ok "Firmware updated."
