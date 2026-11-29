@@ -9,6 +9,7 @@
 #   initora list                   List available modules
 #   initora doctor                 Check the local installation (read-only)
 #   initora update                 Self-update and apply migrations
+#   initora migrate                Apply pending migrations only
 #   initora config                 Open the user config in your editor
 #   initora log [N]                View execution logs
 #   initora uninstall              Uninstall initora
@@ -477,7 +478,7 @@ _run_pending_migrations() {
     if ! declare -f "$funcname" >/dev/null; then
       log_error "Function '${funcname}' not found in ${file}"
       log_error "Migration file must define: ${funcname}() { ... }"
-      log_error "Aborting. Fix the migration and re-run 'initora update'."
+      log_error "Aborting. Fix the migration and re-run 'initora migrate'."
       return 1
     fi
 
@@ -486,7 +487,7 @@ _run_pending_migrations() {
       log_success "Migration applied: ${id}"
     else
       log_error "Migration failed: ${id}"
-      log_error "Aborting remaining migrations. Fix the issue and re-run 'initora update'."
+      log_error "Aborting remaining migrations. Fix the issue and re-run 'initora migrate'."
       unset -f "$funcname"
       return 1
     fi
@@ -495,6 +496,18 @@ _run_pending_migrations() {
   done
 
   log_success "All pending migrations applied."
+}
+
+# Apply pending migrations without pulling. Migrations request sudo on their own,
+# only when they find something that needs it.
+_cmd_migrate() {
+  _expect_no_args migrate "$@"
+  _begin_action migrate
+
+  _run_pending_migrations || {
+    log_error "Pending or failed migrations remain. See 'initora log' for details."
+    exit 1
+  }
 }
 
 # =============================================================================
@@ -715,7 +728,7 @@ _cmd_log() {
   fi
 
   if [[ ${#files[@]} -eq 0 ]]; then
-    echo "No logs yet. They are created by install, update and uninstall."
+    echo "No logs yet. They are created by install, update and migrate."
     return 0
   fi
 
@@ -848,7 +861,7 @@ _cmd_doctor() {
   if (( pending_count == 0 )); then
     ok "No pending migrations"
   else
-    _doc_warn "${pending_count} pending migration(s) -- run 'initora update'"
+    _doc_warn "${pending_count} pending migration(s) -- run 'initora migrate'"
   fi
 
   echo ""
@@ -1087,6 +1100,7 @@ Commands:
   list                   List available modules
   doctor                 Check the local installation (read-only)
   update                 Self-update and apply migrations
+  migrate                Apply pending migrations only
   config                 Open the user config in your editor
   log [N]                View execution logs
   uninstall              Remove initora
@@ -1166,6 +1180,16 @@ refresh Bash completion. Your config is preserved. If the installation
 directory has local changes, you are asked before they are discarded.
 HELPEOF
       ;;
+    migrate)
+      cat << HELPEOF
+Usage:
+  initora migrate
+
+Apply pending migrations without updating the code. Each migration checks the
+system and changes only what older versions left behind; sudo is requested only
+when needed. bootstrap.sh and 'initora update' already run them.
+HELPEOF
+      ;;
     config)
       cat << HELPEOF
 Usage:
@@ -1184,7 +1208,7 @@ Usage:
   initora log [N] [-f|--follow]
   initora log -l|--list
 
-View execution logs. Each install, update and uninstall run has its own file;
+View execution logs. Each install, update and migrate run has its own file;
 the last ${LOG_KEEP} are kept in ${CACHE_DIR}/logs.
 
 Arguments:
@@ -1240,7 +1264,7 @@ main() {
   _discover_modules
 
   case "$cmd" in
-    install|list|doctor|update|config|log|uninstall|version|-i|-ia)
+    install|list|doctor|update|migrate|config|log|uninstall|version|-i|-ia)
       local arg
       for arg in "$@"; do
         if [[ "$arg" == "-h" || "$arg" == "--help" ]]; then
@@ -1258,6 +1282,7 @@ main() {
     list)                  _cmd_list "$@" ;;
     doctor)                _cmd_doctor "$@" ;;
     update)                _cmd_update "$@" ;;
+    migrate)               _cmd_migrate "$@" ;;
     config)                _cmd_config "$@" ;;
     log)                   _cmd_log "$@" ;;
     uninstall)             _cmd_uninstall "$@" ;;

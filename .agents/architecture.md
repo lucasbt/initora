@@ -23,6 +23,8 @@ the same shell, helpers, configuration, and logging functions.
 5. Installs Bash completion to
    `~/.local/share/bash-completion/completions/initora`.
 6. Creates a GNOME `.desktop` entry that launches `initora` inside Ptyxis.
+7. Runs `initora migrate` (skipped when installing from a clone outside the
+   canonical path).
 
 > The `initora` CLI resolves its code from
 > `${SETUP_HOME}/.local/share/initora` (the canonical install path). For
@@ -46,7 +48,7 @@ the same shell, helpers, configuration, and logging functions.
 6. `main` shows help for `-h`/`--help` after any command, then dispatches:
    - no args → interactive menu (`gum`, or Bash `select`); requires a terminal
    - `install` / `-i`, and `-ia` (= `install --all`)
-   - `list`, `doctor`, `update`, `config`, `log`, `uninstall`
+   - `list`, `doctor`, `update`, `migrate`, `config`, `log`, `uninstall`
    - `help` / `-h` / `--help`, `version` / `-V` / `--version`
 7. Modules are executed by the function `module_NN_name`.
 
@@ -66,7 +68,7 @@ the same shell, helpers, configuration, and logging functions.
 `log_section`, `step`, `ok`, and `skip`. Messages go to the terminal (colors are
 off without a TTY or with `NO_COLOR`) and to `$LOG_FILE`.
 
-`_begin_action` (used by `install`, the menu, and `update`) creates the user config if missing, marks the cache for cleanup, and
+`_begin_action` (used by `install`, the menu, `update`, and `migrate`) creates the user config if missing, marks the cache for cleanup, and
 calls `_start_log`, which writes `$CACHE_DIR/logs/<timestamp>-<command>-<pid>.log`,
 points `$CACHE_DIR/initora.log` at it, and keeps the 10 newest files.
 
@@ -93,6 +95,11 @@ Migrations live in `migrations/NNNN-description.sh` and define
 `migration_NNNN_description()`. Applied IDs are stored one per line in
 `~/.config/initora/migrations_applied`, outside the Git working tree so that
 `initora update` (`git reset --hard` + `git clean -fd`) cannot erase them.
+
+Migrations run from `bootstrap.sh`, `initora migrate`, and `initora update`.
+Because they also run on clean systems and reinstalls, each one decides from the
+system state: it acts only on initora-generated leftovers and requests `sudo`
+only when it has something to change.
 
 `initora update`:
 

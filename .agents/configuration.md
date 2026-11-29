@@ -168,4 +168,4 @@ org.gnome.desktop.interface color-scheme "${GNOME_COLOR_SCHEME}"
 
 Applied migration IDs are stored in
 `~/.config/initora/migrations_applied`. Delete a line only when intentionally
-re-running that migration.
+re-running that migration with `initora migrate`.

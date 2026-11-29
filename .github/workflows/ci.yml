@@ -111,6 +111,16 @@ jobs:
           expect 0 list
           expect 0 log
           grep -q 'previous run' /tmp/initora-out.txt
+
+          # Migrations on a clean system: no sudo, .bashrc untouched, all recorded
+          cp "$HOME/.bashrc" /tmp/bashrc.before
+          expect 0 migrate
+          cmp "$HOME/.bashrc" /tmp/bashrc.before
+          for file in "$HOME"/.local/share/initora/migrations/*.sh; do
+            grep -qxF "$(basename "$file" .sh)" "$HOME/.config/initora/migrations_applied"
+          done
+          expect 0 migrate
+          grep -q 'No pending migrations' /tmp/initora-out.txt
           SMOKE
 
           su - tester -c 'bash /tmp/cli-smoke.sh'
