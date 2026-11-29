@@ -66,8 +66,11 @@ sourced by `initora`. They run in numeric order during a full installation.
 - **Mobile:** KVM/libvirt (`qemu-kvm`, `virt-manager`, user groups, `libvirtd`),
   Android Studio (latest stable archive scraped from the official page), Flutter
   stable SDK, Android SDK `PATH` variables, and a conditional NVIDIA emulator alias.
-- **AI tools:** Antigravity CLI and OpenCode CLI, plus OpenCode Desktop and
-  Antigravity IDE/Desktop with versions resolved dynamically from official pages.
+- **AI tools:** Antigravity CLI, OpenCode CLI, and Claude Code CLI, plus OpenCode
+  Desktop and Antigravity IDE/Desktop with versions resolved dynamically from
+  official pages. Claude Code uses the official native installer
+  (`~/.local/bin/claude`), runs `claude update` on re-runs, skips when `claude`
+  comes from another source, and requires a manual login.
 - **Shell:** Oh My Posh with the `pure` theme exported to a local config file.
   Starship is no longer installed.
 

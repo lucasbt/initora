@@ -159,7 +159,12 @@ before running.
     fc-list | grep -iE 'Hack|Meslo|Source Code Pro|Ubuntu Mono|IBM Plex Mono'
     fc-list | grep -i 'JetBrains Mono'
     ```
-13. **Uninstall**
+13. **Claude Code**
+    ```bash
+    claude --version
+    claude doctor
+    ```
+14. **Uninstall**
     ```bash
     initora uninstall
     ```
@@ -168,8 +173,8 @@ before running.
 ## What CI cannot catch
 
 - RPM/Flatpak availability changes in Fedora repositories.
-- Vendor installer/API changes (Antigravity, OpenCode, Obsidian, Bitwarden,
-  Insomnia, Bruno, DBeaver, Draw.io, Typora).
+- Vendor installer/API changes (Antigravity, OpenCode, Claude Code, Obsidian,
+  Bitwarden, Insomnia, Bruno, DBeaver, Draw.io, Typora).
 - NVIDIA/Secure Boot firmware prompts.
 - GNOME/DBus behavior that depends on a real desktop session.
 - Hardware-specific VA-API results.

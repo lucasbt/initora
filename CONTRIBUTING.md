@@ -2,6 +2,13 @@
 
 This document describes how branching, versioning, and releases work in this repository. The process is fully automated: **the branch name you choose determines the version bump and triggers a release when your pull request is merged into `main`.**
 
+## Change workflow
+
+All changes reach `main` through a pull request, never through a direct commit.
+Create a branch from an up-to-date `main` (or keep using one that is still open
+for the same change), commit with Conventional Commits messages, push, and open
+the pull request. This applies to human contributors and AI agents alike.
+
 ## Branch naming convention
 
 Every pull request into `main` must come from a branch that starts with one of the following prefixes. The prefix tells the automation which part of the version number (`MAJOR.MINOR.PATCH`) to increase.

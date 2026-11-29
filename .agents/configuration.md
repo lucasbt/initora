@@ -36,6 +36,7 @@ overwrites it. `bootstrap.sh` also creates it during installation.
 | `INSTALL_KVM` | `true` | Install and configure KVM/libvirt |
 | `INSTALL_ANDROID_STUDIO` | `true` | Install Android Studio and configure Android env |
 | `INSTALL_FLUTTER` | `true` | Install the Flutter stable SDK |
+| `INSTALL_CLAUDE_CODE` | `true` | Install or update the Claude Code CLI |
 | `INSTALL_OPENCODE_DESKTOP` | `true` | Install the latest OpenCode Desktop RPM |
 | `INSTALL_ANTIGRAVITY_APPS` | `true` | Install Antigravity IDE and Desktop |
 | `PODMAN_DOCKER_ALIAS` | `true` | Add `docker=podman` aliases to `.bashrc` |
