@@ -387,7 +387,7 @@ Initora is built on a series of specialized scripts located in the `modules/` di
 **Runtimes & Language Managers:**
 - **mise:** Single version manager for Java and Node.js (latest LTS, resolved dynamically),
   Python, Go, Rust, Maven, and Gradle. Activation is added idempotently to `.bashrc`.
-- **Node tooling:** `corepack enable` plus global `npm`, `typescript`, `ts-node`,
+- **Node tooling:** `corepack enable` (installing `corepack` first on Node 25+) plus global `npm`, `typescript`, `ts-node`,
   `prettier`, and `eslint`.
 
 **AI & Developer Tools:**
