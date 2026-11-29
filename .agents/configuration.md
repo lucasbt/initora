@@ -20,7 +20,7 @@ overwrites it. `bootstrap.sh` also creates it during installation.
 | `SETUP_DIR` | `~/.local/share/initora` | Canonical installation |
 | `CONFIG_DIR` | `~/.config/initora` | User config and migration state |
 | `CACHE_DIR` | `~/.cache/initora` | Downloads and logs |
-| `LOG_FILE` | `~/.cache/initora/initora.log` | Execution log |
+| `LOG_FILE` | `~/.cache/initora/initora.log` | Symlink to the latest log in `$CACHE_DIR/logs/`; set per run by `initora` |
 | `WALLPAPERS_DIR` | `~/Pictures/walls` | Wallpaper collection |
 
 ## Installation toggles

@@ -11,8 +11,8 @@ This file records the modernization review findings and their current status.
 - `initora -ia` is now a real alias for `--all` (full installation).
 - Comma-separated module IDs (`-m 20,30`) were never implemented and are no
   longer documented. The CLI rejects them as `Module not found`.
-- Help text, README, and Bash completion include `-ia` and only document
-  single module IDs.
+- Help text, README, and Bash completion include `-ia`. Several modules are
+  separated by spaces (see finding 14).
 
 ### 2. Bootstrap local-clone detection
 
@@ -138,6 +138,19 @@ Kept `fastestmirror=True` after confirming it is a valid DNF5 option.
 - Migration `0004` removes only initora-generated activation blocks from
   `.bashrc`; `~/.sdkman`, `~/.nvm`, `~/.cargo`, and `/usr/local/go` are left in
   place and simply stop being activated.
+
+### 14. CLI usability review
+
+**Status:** resolved.
+
+- Every invocation truncated the log, so `initora log` was empty. Actions now
+  write one file per run and read-only commands write none.
+- `initora install` without arguments asks for confirmation.
+- Sudo keepalive is started once per run instead of once per module.
+- `uninstall` also removes Bash completion and the GNOME menu entry.
+- Removed the top-level `--all`, `--module`, and `--list` forms.
+- Added `doctor`, `version`, per-command help, multi-module install, and log
+  history. Migration `0005` refreshes the installed completion.
 
 ## Current caveats
 

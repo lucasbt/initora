@@ -41,18 +41,20 @@ bash bootstrap.sh
 # Full setup (all modules) — short form
 initora -ia
 
-# Full setup (explicit form)
+# Full setup (explicit form; plain `initora install` asks for confirmation)
 initora install --all
 
-# One module by number or name
-initora install -m 20
-initora install -m dev-tools
+# One or more modules by number or name
+initora install 20
+initora install system dev-tools
 
 # Inspect and maintain
 initora list
+initora doctor
 initora update
 initora config
 initora log
+initora help <command>
 
 # Validation
 bash -n bootstrap.sh initora utils.sh modules/*.sh migrations/*.sh
@@ -60,9 +62,19 @@ shellcheck -x -S warning bootstrap.sh initora utils.sh modules/*.sh migrations/*
 actionlint .github/workflows/*.yml
 ```
 
-`initora -ia` is the supported short form for a full installation. Module IDs
-are single values only; comma-separated lists such as `-m 20,30` are **not**
-supported.
+`initora -ia` is the supported short form for a full installation. Several
+modules are separated by spaces; comma-separated lists such as `-m 20,30` are
+**not** supported.
+
+### CLI conventions
+
+- Exit codes: `0` success, `1` failure, `2` usage error (`_usage_error`).
+- Validate every argument before the banner, logs, or `sudo`.
+- Read-only commands (`help`, `version`, `list`, `doctor`, `log`) must not create
+  the user config, write logs, or purge the cache. Actions call `_begin_action`.
+- Never prompt without a terminal; require an explicit flag instead.
+- A new command or option updates `_cmd_help`, the completion script, the README
+  "Usage & CLI" section, and the CI smoke test.
 
 ## Engineering rules
 

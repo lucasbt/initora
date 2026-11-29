@@ -39,47 +39,53 @@ the same shell, helpers, configuration, and logging functions.
    - `SCRIPT_DIR=~/.local/share/initora`
    - `CONFIG_DIR=~/.config/initora`
    - `CACHE_DIR=~/.cache/initora`
-   - `LOG_FILE=~/.cache/initora/initora.log`
-4. `utils.sh` and `initora-default.config` are sourced, then the user config.
-5. Commands are dispatched:
-   - no args → interactive menu (`gum`, or Bash `select` fallback)
-   - `install` / `-i` → `--all`/`-a` or `--module`/`-m`
-   - `-ia` / `--all` → all modules
-   - `list` → module discovery
-   - `update` → self-update + migrations
-   - `uninstall`, `config`, `log`, `--help`
-6. Modules are discovered from `modules/NN-name.sh` and executed by the
-   function `module_NN_name`.
+4. `utils.sh`, `initora-default.config`, and the user config (when present) are
+   sourced. `LOG_FILE` starts as `/dev/null`.
+5. Modules are discovered from `modules/NN-name.sh`; the description comes from
+   the `# modules/NN-name.sh -- Description` header line.
+6. `main` shows help for `-h`/`--help` after any command, then dispatches:
+   - no args → interactive menu (`gum`, or Bash `select`); requires a terminal
+   - `install` / `-i`, and `-ia` (= `install --all`)
+   - `list`, `doctor`, `update`, `config`, `log`, `uninstall`
+   - `help` / `-h` / `--help`, `version` / `-V` / `--version`
+7. Modules are executed by the function `module_NN_name`.
 
 ### Module selection
 
-- Module IDs are single values: `00`, `10`, `20`, `30`, `40`, or a name such
-  as `dev-tools` or `20-dev-tools`.
-- Comma-separated lists are not parsed. `-m 20,30` fails with
-  `Module not found`.
-- `-ia` is an alias for `--all` and runs every module in numeric order.
+- Module IDs are a number (`20`), name (`dev-tools`), or full name
+  (`20-dev-tools`), given positionally or with `-m`/`--module`.
+- Several modules are separated by spaces. All are resolved before any runs, then
+  deduplicated and run in numeric order. `-m 20,30` is a usage error.
+- `install` without targets or flags asks for confirmation; `--all` and `--yes`
+  skip it, and one of them is required without a terminal.
+- Exit codes: `0` success, `1` failure, `2` usage error.
 
 ## Logging and errors
 
 `utils.sh` provides `log_info`, `log_success`, `log_warn`, `log_error`,
-`log_section`, `step`, `ok`, and `skip`. All messages are appended to
-`$LOG_FILE`; terminal output uses colors and icons.
+`log_section`, `step`, `ok`, and `skip`. Messages go to the terminal (colors are
+off without a TTY or with `NO_COLOR`) and to `$LOG_FILE`.
+
+`_begin_action` (used by `install`, the menu, and `update`) creates the user config if missing, marks the cache for cleanup, and
+calls `_start_log`, which writes `$CACHE_DIR/logs/<timestamp>-<command>-<pid>.log`,
+points `$CACHE_DIR/initora.log` at it, and keeps the 10 newest files.
 
 The `ERR` trap in `initora` prints a stack trace and exits with the failing
 command's status. Modules should return non-zero on unrecoverable errors.
 
 ## Sudo handling
 
-`initialize_sudo` validates sudo once and starts a background keepalive loop.
+`initialize_sudo` validates sudo and starts one background keepalive loop per
+run; later calls return immediately.
 `cleanup` stops that loop on exit. `run_as_root` executes directly when
 already root, otherwise via `sudo`. `initora update` calls `initialize_sudo`
 before applying migrations because migrations may need root.
 
 ## Cleanup
 
-On successful exit, `cleanup()` deletes everything in `$CACHE_DIR` except
-`*.log`. It does not touch the home directory, does not change ownership,
-and does not run `dnf autoremove`.
+After a successful action, `cleanup()` deletes everything in `$CACHE_DIR` except
+`logs/` and `*.log`. Read-only commands leave the cache alone. It does not touch
+the home directory, does not change ownership, and does not run `dnf autoremove`.
 
 ## Migrations
 
@@ -94,12 +100,14 @@ Migrations live in `migrations/NNNN-description.sh` and define
 2. Pulls or resets to `origin/main`.
 3. Restores executable bits.
 4. Runs all pending migrations.
-5. Prints the version and the changelog between revisions.
+5. Refreshes the installed Bash completion.
+6. Prints the version and the changelog between revisions.
 
 ## Completion and desktop integration
 
-- `completions/initora-completion.bash` completes top-level commands,
-  `install` flags, and module names resolved from `initora list`.
+- `completions/initora-completion.bash` completes commands, their options, and
+  module names resolved from `initora list` (which keeps number and `NN-name` as
+  its first two columns).
 - `bootstrap.sh` and migration `0001` create the `.desktop` entry.
 - `bootstrap.sh` and migration `0002` install Bash completion.
 
