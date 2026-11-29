@@ -160,6 +160,18 @@ The legacy `storage.googleapis.com/kubernetes-release` bucket still answered, bu
 served `v1.31.0` as stable. Module 20 now uses `dl.k8s.io`, verifies the
 checksum, and updates an outdated `/usr/local/bin/kubectl`.
 
+### 16. Pending migrations after a clean install
+
+**Status:** resolved.
+
+`bootstrap.sh` never recorded migrations, so a new installation reported all of
+them as pending. It now runs `initora migrate`. Migrations `0003` and `0004` only
+act (and use `sudo`) when they find leftovers, and `0004` requires the generated
+line after each legacy header.
+
+`bootstrap.sh` also stopped reinstalling `bash-completion` on every run: it has no
+command of its own, so the dependency check now asks `rpm` too.
+
 ## Current caveats
 
 - **No full integration test.** CI does not run modules, because they install

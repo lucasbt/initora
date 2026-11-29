@@ -38,7 +38,7 @@ _initora_completion() {
     cword=$COMP_CWORD
   }
 
-  local commands="install list doctor update config log uninstall help version"
+  local commands="install list doctor update migrate config log uninstall help version"
   local top_words="$commands --help --version -h -V -i -ia"
   local candidates=""
 
@@ -61,7 +61,7 @@ _initora_completion() {
       help|-h|--help)
         [[ $cword -eq 2 ]] && candidates="$commands"
         ;;
-      list|doctor|update|config|version) candidates="--help" ;;
+      list|doctor|update|migrate|config|version) candidates="--help" ;;
     esac
   fi
 

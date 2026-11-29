@@ -52,6 +52,7 @@ initora install system dev-tools
 initora list
 initora doctor
 initora update
+initora migrate
 initora config
 initora log
 initora help <command>
@@ -108,7 +109,11 @@ modules are separated by spaces; comma-separated lists such as `-m 20,30` are
     IBM Plex Mono (Blex Mono; release asset `IBMPlexMono.zip`).
 11. **Migrations.** State lives in `~/.config/initora/migrations_applied`.
     Migration functions are named `migration_NNNN_description()`. Only add a
-    migration when an existing installation needs a one-time fix.
+    migration when an existing installation needs a one-time fix. `bootstrap.sh`
+    runs every pending migration, including on clean systems, so each one must
+    check the system state first, change nothing (and request no `sudo`) when
+    there is nothing to fix, match only initora-generated content, and return
+    non-zero when a change fails.
 12. **Versioning.** Never edit `version` manually in a feature PR. The
     `Bump Version on PR` workflow bumps it based on the branch prefix.
     Documentation branches (`docs/`, `documentation/`) do not bump or release.

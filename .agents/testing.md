@@ -34,6 +34,8 @@ Runs in a `fedora:latest` container as a non-root user:
 - verifies exit code `2` for unknown commands, removed shortcuts, unknown or
   comma-separated modules, and `install`/`uninstall` without confirmation
 - verifies that read-only commands keep the existing log
+- runs `initora migrate` on the clean user: no `sudo`, `.bashrc` unchanged, every
+  migration recorded, and a second run reports none pending
 
 This job intentionally does not execute modules, because they install
 packages and modify the system.
@@ -113,21 +115,23 @@ before running.
    The second run should skip most work and must not fail.
 4. **Migrations**
    ```bash
-   initora update
+   initora doctor      # right after bootstrap: no pending migrations
+   initora migrate
    ```
-   Pending migrations run once; the IDs are recorded in
-   `~/.config/initora/migrations_applied`. Running `initora update` again
-   should report no pending migrations.
+   `bootstrap.sh` applies them and records the IDs in
+   `~/.config/initora/migrations_applied`; `migrate` should report none pending.
 5. **Legacy cleanup (migration 0003)**
    - create an initora-style `/etc/udev/rules.d/60-ioschedulers.conf`
    - create `~/.config/containers/storage.conf` with the old
      `fuse-overlayfs` content
-   - run `initora update`
+   - remove the migration ID from `migrations_applied` if present, then run
+     `initora migrate`
    - confirm both were removed and user-authored files were untouched
 6. **Legacy runtimes (migration 0004)**
    - add the old `# SDKMAN`, `# NVM`, `# Golang`, `# Rust / Cargo`, and
      `# Starship` blocks to `~/.bashrc`
-   - run `initora update`
+   - remove the migration ID from `migrations_applied` if present, then run
+     `initora migrate`
    - confirm only those blocks were removed, user lines were preserved, and the
      `mise` block was added when `~/.local/bin/mise` already exists
 7. **Runtime toolchain**

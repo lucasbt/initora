@@ -18,26 +18,44 @@ migration_0004_mise_runtimes() {
     return 0
   fi
 
-  backup_file "$bashrc"
-
   local tmp
   tmp=$(mktemp) || return 1
 
-  # Each legacy block had a fixed number of generated lines. Remove exactly
-  # those lines so a user line immediately after a block is never discarded.
+  # A block is removed only when its header is followed by the line initora
+  # generated, so a user comment such as "# Golang" is never mistaken for one.
+  # Each block had a fixed number of lines. Exit status 3 means no block found.
+  local rc=0
   awk '
-    /^# SDKMAN -- SDK version manager$/ { skip = 2; next }
-    /^# NVM -- Node Version Manager$/ { skip = 3; next }
-    /^# Golang$/ { skip = 2; next }
-    /^# Rust \/ Cargo$/ { skip = 1; next }
-    /^# Starship -- modern dev-focused shell prompt$/ { skip = 1; next }
-    skip > 0 { skip--; next }
-    { print }
-  ' "$bashrc" > "$tmp" || {
+    function block_size(header, first) {
+      if (header == "# SDKMAN -- SDK version manager" && first ~ /^export SDKMAN_DIR=/) return 3
+      if (header == "# NVM -- Node Version Manager" && first ~ /^export NVM_DIR=/) return 4
+      if (header == "# Golang" && first == "export GOPATH=\"$HOME/go\"") return 3
+      if (header == "# Rust / Cargo" && first == "[[ -f \"$HOME/.cargo/env\" ]] && source \"$HOME/.cargo/env\"") return 2
+      if (header == "# Starship -- modern dev-focused shell prompt" && first == "eval \"$(starship init bash)\"") return 2
+      return 0
+    }
+    { line[NR] = $0 }
+    END {
+      for (i = 1; i <= NR; i++) {
+        size = block_size(line[i], line[i + 1])
+        if (size > 0) { removed = 1; i += size - 1; continue }
+        print line[i]
+      }
+      exit removed ? 0 : 3
+    }
+  ' "$bashrc" > "$tmp" || rc=$?
+
+  if [[ $rc -eq 3 ]]; then
+    rm -f "$tmp"
+    log_info "No legacy runtime blocks in .bashrc; nothing to migrate."
+    return 0
+  elif [[ $rc -ne 0 ]]; then
     log_error "Failed to rewrite $bashrc"
     rm -f "$tmp"
     return 1
-  }
+  fi
+
+  backup_file "$bashrc" || { rm -f "$tmp"; return 1; }
 
   local uid gid
   uid=$(id -u "$user") || { rm -f "$tmp"; return 1; }
@@ -53,7 +71,7 @@ migration_0004_mise_runtimes() {
 
   local mise_bin="${user_home}/.local/bin/mise"
   if [[ -x "$mise_bin" ]]; then
-    set_user_bashrc_block "mise" "eval \"\$(${mise_bin} activate bash)\""
+    set_user_bashrc_block "mise" "eval \"\$(${mise_bin} activate bash)\"" || return 1
     log_success "mise activation added to .bashrc"
   else
     log_info "mise is not installed yet; its activation will be added by module 20."
@@ -61,7 +79,7 @@ migration_0004_mise_runtimes() {
 
   if has_cmd oh-my-posh; then
     set_user_bashrc_block "oh-my-posh" \
-      'eval "$(oh-my-posh init bash --config pure)"'
+      'eval "$(oh-my-posh init bash --config pure)"' || return 1
     log_success "Oh My Posh activation added to .bashrc"
   fi
 

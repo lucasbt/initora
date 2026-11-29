@@ -59,7 +59,8 @@ _install_deps() {
   local missing=()
 
   for dep in "${deps[@]}"; do
-    command -v "$dep" &>/dev/null || missing+=("$dep")
+    # bash-completion ships no command of its own, so ask rpm as well
+    command -v "$dep" &>/dev/null || rpm -q "$dep" &>/dev/null || missing+=("$dep")
   done
 
   if [[ ${#missing[@]} -eq 0 ]]; then
@@ -244,6 +245,22 @@ DESKTOPEOF
 }
 
 # =============================================================================
+# 6. Apply migrations. They only touch leftovers of older versions, so this is
+#    safe on a clean system and also covers reinstalls and re-runs.
+# =============================================================================
+_run_migrations() {
+  if [[ "$INSTALL_DIR" != "${HOME}/.local/share/initora" ]]; then
+    warn "Running from a local clone -- migrations skipped"
+    return
+  fi
+
+  # stdin is redirected so that `curl ... | bash` keeps the rest of this script;
+  # sudo still prompts on the terminal when a migration needs it
+  "${INSTALL_DIR}/initora" migrate </dev/null ||
+    warn "Some migrations did not finish -- run 'initora migrate'"
+}
+
+# =============================================================================
 # Main
 # =============================================================================
 main() {
@@ -254,6 +271,7 @@ main() {
   _setup_default_config
   _setup_completion
   _setup_desktop_entry
+  _run_migrations
 
   echo ""
   ok "Bootstrap completed!"

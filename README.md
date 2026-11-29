@@ -83,6 +83,7 @@ directly in the terminal and in scripts.
 | [`initora list`](#list) | List modules | No |
 | [`initora doctor`](#doctor) | Check the local installation | No |
 | [`initora update`](#update) | Self-update and apply migrations | Yes |
+| [`initora migrate`](#migrate) | Apply pending migrations only | If needed |
 | [`initora config`](#config) | Edit your configuration | Config file only |
 | [`initora log [N]`](#log) | View execution logs | No |
 | [`initora uninstall`](#uninstall) | Remove initora | Yes |
@@ -191,6 +192,17 @@ for `sudo`), refreshes Bash completion, and shows the new commits. Your config i
 never overwritten. If the installation directory has local changes, you are asked
 before they are discarded; without a terminal the update aborts and keeps them.
 
+### migrate
+
+```bash
+initora migrate
+```
+
+Applies pending [migrations](#-migration-system) without updating the code. Use
+it when `initora doctor` reports pending migrations, for example after one failed.
+`sudo` is requested only if a migration finds something that needs it.
+`bootstrap.sh` and `initora update` already run migrations for you.
+
 ### config
 
 ```bash
@@ -271,7 +283,7 @@ NO_COLOR=1 initora doctor
 
 Initora ships with a bash completion script that suggests:
 
-- **Commands:** `install`, `list`, `doctor`, `update`, `config`, `log`, `uninstall`, `help`, `version`, and the shortcuts
+- **Commands:** `install`, `list`, `doctor`, `update`, `migrate`, `config`, `log`, `uninstall`, `help`, `version`, and the shortcuts
 - **Options** of `install`, `log`, and `uninstall`
 - **Module names** for `install` (positional or after `-m`/`--module`), resolved dynamically from `initora list`
 - **Command names** after `initora help`
@@ -522,7 +534,11 @@ fi
 
 ## 🔄 Migration System
 
-Initora supports database migrations for applying updates between versions. Migrations are stored in the `migrations/` directory and are applied automatically during `initora update`. This allows for seamless feature updates without requiring a full reinstall.
+Initora supports database migrations for applying updates between versions. Migrations are stored in the `migrations/` directory and are applied automatically by `bootstrap.sh` and `initora update` (or manually with `initora migrate`). This allows for seamless feature updates without requiring a full reinstall.
+
+Each migration inspects the system and changes only what an older version left
+behind. On a clean installation they find nothing to fix and are simply recorded
+as applied; on a reinstall they still clean up old leftovers.
 
 **Current migrations:**
 - `0001-desktop-entry.sh` — Adds GNOME application menu integration for existing installations.
@@ -533,7 +549,7 @@ Initora supports database migrations for applying updates between versions. Migr
 
 ## 🔍 Logs & Troubleshooting
 
-Every `install`, `update`, and `uninstall` run writes its own log. Read-only
+Every `install`, `update`, and `migrate` run writes its own log. Read-only
 commands never touch them. The last 10 are kept:
 
 ```text
