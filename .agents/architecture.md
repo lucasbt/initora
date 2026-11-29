@@ -62,6 +62,13 @@ the same shell, helpers, configuration, and logging functions.
   skip it, and one of them is required without a terminal.
 - Exit codes: `0` success, `1` failure, `2` usage error.
 
+## Package helpers
+
+`is_rpm_installed` accepts a package name or a local `.rpm` file. For a file it
+checks the exact version, so `dnf_install <file>` applies upgrades. `dnf_install`
+calls DNF only for what is missing; `dnf_remove` removes only what is installed.
+Virtual provides are not matched by name and are left for DNF to resolve.
+
 ## Logging and errors
 
 `utils.sh` provides `log_info`, `log_success`, `log_warn`, `log_error`,
