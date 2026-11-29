@@ -25,9 +25,11 @@ sourced by `initora`. They run in numeric order during a full installation.
   then optionally updates firmware with `fwupdmgr`.
 - Installs the common renderer stack (`mesa-vulkan-drivers`, `vulkan-loader`,
   `mesa-libGLU`, libglvnd libraries) before GPU detection.
-- Detects GPUs with `lspci` and installs the matching VA-API stack:
+- Detects GPUs by PCI vendor ID (`lspci -nn`) and installs the matching VA-API
+  stack:
   - Intel Gen12+ → `intel-media-driver` (iHD)
-  - AMD RDNA 1+ → `mesa-va-drivers`, `mesa-vdpau-drivers`
+  - AMD RDNA 1+ → `mesa-va-drivers-freeworld`, and `mesa-vdpau-drivers` where it
+    still exists
   - NVIDIA Turing+ → `akmod-nvidia`, `xorg-x11-drv-nvidia-cuda`, `kernel-devel`,
     `acpid`, and optionally `nvidia-vaapi-driver`; warns about MOK enrollment
     and module/reboot status.

@@ -172,6 +172,15 @@ line after each legacy header.
 `bootstrap.sh` also stopped reinstalling `bash-completion` on every run: it has no
 command of its own, so the dependency check now asks `rpm` too.
 
+### 17. AMD GPU detected on every machine
+
+**Status:** resolved.
+
+The `AMD|ATI` match also hit "comp**ati**ble" in `VGA compatible controller`.
+GPU vendors are now matched by PCI ID (`8086`, `1002`, `10de`). The AMD branch
+installs `mesa-va-drivers-freeworld`, since `mesa-va-drivers` is no longer a
+separate package on current Fedora releases.
+
 ## Current caveats
 
 - **No full integration test.** CI does not run modules, because they install

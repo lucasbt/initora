@@ -347,7 +347,7 @@ Initora is built on a series of specialized scripts located in the `modules/` di
   - **Audio codecs:** FLAC, FAAC, AAC, MP3 (LAME)
   - **Hardware acceleration:** Detects the installed GPU and installs the matching VA-API driver:
     - Intel Gen12+ → `intel-media-driver` (iHD)
-    - AMD RDNA 1+ → `mesa-va-drivers` + `mesa-vdpau-drivers`
+    - AMD RDNA 1+ → `mesa-va-drivers-freeworld` (RPM Fusion), plus `mesa-vdpau-drivers` on releases that still ship it
     - NVIDIA Turing+ → `akmod-nvidia`, `xorg-x11-drv-nvidia-cuda`, `kernel-devel`, and `nvidia-vaapi-driver`
   - **Renderers:** Mesa Vulkan, `vulkan-loader`, `mesa-libGLU`, and libglvnd libraries
   - **Tools:** VLC, FFmpeg (full version from RPM Fusion), GStreamer plugins (base, good, bad, ugly)
