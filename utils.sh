@@ -251,13 +251,14 @@ dnf_repo_add() {
 # Flatpak helpers
 # =============================================================================
 
-# Install a Flatpak app if not already installed
+# Install a Flatpak app system-wide if not already installed. Runs through sudo:
+# as a regular user, Flatpak asks for the password in a desktop (polkit) dialog.
 flatpak_install() {
   local remote="${1}"
   local app="${2}"
   if ! is_flatpak_installed "$app"; then
     log_info "Installing Flatpak: $app"
-    flatpak install -y --noninteractive "$remote" "$app"
+    run_as_root flatpak install --system -y --noninteractive "$remote" "$app"
   else
     log_info "Flatpak already installed: $app"
   fi

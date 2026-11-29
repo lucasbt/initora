@@ -85,39 +85,42 @@ modules are separated by spaces; comma-separated lists such as `-m 20,30` are
 3. **Use the helpers.** Prefer `run_as_root`, `dnf_install`, `dnf_remove`,
    `cached_download`, `ask_yes_no`, `has_cmd`, `is_rpm_installed`, and the
    `log_*`/`step`/`ok`/`skip` functions over ad-hoc shell.
-4. **User context.** Never assume UID 1000 or a fixed home directory. Use
+4. **Terminal-only authentication.** Run privileged operations (system Flatpak,
+   `fwupdmgr`, `loginctl`, system units) through `run_as_root`. Letting them ask
+   polkit opens a password dialog on the desktop.
+5. **User context.** Never assume UID 1000 or a fixed home directory. Use
    `SETUP_USER`, `SETUP_HOME`, and `id -u "$user"` when a UID is required.
-5. **Do not disable system services.** Older versions disabled ABRT,
+6. **Do not disable system services.** Older versions disabled ABRT,
    ModemManager, GNOME Remote Desktop, `NetworkManager-wait-online`, and DNF
    makecache units. That block was removed intentionally; do not reintroduce it.
    GNOME Software update checks are disabled through `gsettings` only.
-6. **Do not chown the home directory.** `cleanup()` only removes cache files
+7. **Do not chown the home directory.** `cleanup()` only removes cache files
    and stops the sudo keepalive. Never run `chown -R` over `$HOME` and never
    run `dnf autoremove` as part of cleanup.
-7. **DNF5 compatibility.** Use options supported by DNF5. Do not add
+8. **DNF5 compatibility.** Use options supported by DNF5. Do not add
    `deltarpm`, `color=always`, or `metadata_expire=never` to `[main]`.
    `fastestmirror` is valid in DNF5.
-8. **`gpgcheck=False` is intentional.** It is required for some third-party
+9. **`gpgcheck=False` is intentional.** It is required for some third-party
    repositories used by this project. Do not change it without an explicit
    decision and a migration.
-9. **Keep the NVIDIA RPM Fusion repo.** `rpmfusion-nonfree-nvidia-driver` is
+10. **Keep the NVIDIA RPM Fusion repo.** `rpmfusion-nonfree-nvidia-driver` is
    required for hybrid NVIDIA laptops and must not be added to the unwanted
    repository list.
-10. **Fonts.** JetBrains Mono, Fira Code, and Cascadia Code come from RPM
+11. **Fonts.** JetBrains Mono, Fira Code, and Cascadia Code come from RPM
     packages. Only fonts without an RPM equivalent are downloaded by the
     Nerd Fonts installer: Hack, Meslo, Source Code Pro, Ubuntu Mono, and
     IBM Plex Mono (Blex Mono; release asset `IBMPlexMono.zip`).
-11. **Migrations.** State lives in `~/.config/initora/migrations_applied`.
+12. **Migrations.** State lives in `~/.config/initora/migrations_applied`.
     Migration functions are named `migration_NNNN_description()`. Only add a
     migration when an existing installation needs a one-time fix. `bootstrap.sh`
     runs every pending migration, including on clean systems, so each one must
     check the system state first, change nothing (and request no `sudo`) when
     there is nothing to fix, match only initora-generated content, and return
     non-zero when a change fails.
-12. **Versioning.** Never edit `version` manually in a feature PR. The
+13. **Versioning.** Never edit `version` manually in a feature PR. The
     `Bump Version on PR` workflow bumps it based on the branch prefix.
     Documentation branches (`docs/`, `documentation/`) do not bump or release.
-13. **Language runtimes.** Use `mise` for Java, Node.js, Python, Go, and Rust.
+14. **Language runtimes.** Use `mise` for Java, Node.js, Python, Go, and Rust.
     Do not reintroduce SDKMAN, NVM, rustup, or manual `/usr/local/go`
     installations. Oh My Posh is the default shell prompt; do not reintroduce
     Starship.

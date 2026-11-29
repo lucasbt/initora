@@ -331,14 +331,18 @@ _setup_flathub() {
   dnf_install flatpak
 
   # The distro "fedora" remote duplicates packages already available as RPMs.
-  if flatpak remotes --columns=name 2>/dev/null | grep -qx "fedora"; then
-    flatpak remote-delete fedora 2>/dev/null || \
+  # Changes go through sudo so that no desktop (polkit) dialog is opened
+  if flatpak remotes --system --columns=name 2>/dev/null | grep -qx "fedora"; then
+    if run_as_root flatpak remote-delete --system fedora; then
+      ok "Fedora Flatpak remote removed"
+    else
       log_warn "Could not remove the Fedora Flatpak remote — continuing."
-    ok "Fedora Flatpak remote removed"
+    fi
   fi
 
-  if ! flatpak remotes --columns=name 2>/dev/null | grep -qx "flathub"; then
-    flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+  if ! flatpak remotes --system --columns=name 2>/dev/null | grep -qx "flathub"; then
+    run_as_root flatpak remote-add --system --if-not-exists flathub \
+      https://dl.flathub.org/repo/flathub.flatpakrepo
     ok "Flathub remote added"
   else
     skip "Flathub already configured"
