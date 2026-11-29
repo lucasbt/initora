@@ -207,6 +207,18 @@ Node 25 and later no longer ship `corepack`, so module 20 failed to enable it.
 It is now installed with npm when missing. VS Code CLI deprecation warnings are
 silenced during extension installation.
 
+### 22. Alerts after a real module 20 run
+
+**Status:** resolved.
+
+- Installers run with `sudo -u` saw a reset `PATH`: Claude Code warned that
+  `~/.local/bin` was missing and the Antigravity installer added it to `.bashrc`
+  again. They now use `run_as_setup_user`.
+- Empty Android SDK placeholder directories made Flutter report a broken SDK.
+  They are no longer created, and migration `0006` removes empty ones.
+- `egl-utils` is installed for `flutter doctor`, and pnpm/yarn are downloaded
+  during setup so corepack does not prompt on first use.
+
 ## Current caveats
 
 - **VS Code format on save.** Only modified lines are formatted. Go, Rust, and
@@ -220,13 +232,14 @@ silenced during extension installation.
   initora prints the command but cannot complete the firmware prompt.
 - **x86_64 only.** ARM64 Fedora is not supported by the vendor downloads
   (kubectl, AWS CLI, some AppImages).
-- **Android licenses are manual.** Run `flutter doctor --android-licenses` after
-  installing Android Studio; initora does not accept licenses non-interactively.
+- **Android SDK setup is manual.** Run `studio`, complete the wizard, add the
+  command-line tools, then `flutter doctor --android-licenses`; initora does not
+  install the SDK or accept licenses.
 - **Claude Code is CLI only.** Claude Desktop officially supports only
   Debian-based Linux distributions, so initora does not install it. Run `claude`
   to log in after installation.
-- **KVM groups require relogin.** Adding the user to `libvirt`/`kvm` does not
-  affect existing sessions until logout/login.
+- **KVM groups require a reboot.** Lingering keeps user services running across
+  a logout, so they keep the old groups.
 - **Dynamic vendor pages.** Android Studio and Antigravity downloads are scraped
   from official pages. If a vendor changes its HTML, the installer logs an
   error instead of falling back to a pinned version.

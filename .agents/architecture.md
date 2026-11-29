@@ -90,6 +90,9 @@ run; later calls return immediately.
 already root, otherwise via `sudo`. `initora update` calls `initialize_sudo`
 before applying migrations because migrations may need root.
 
+User-level installers run through `run_as_setup_user`, which keeps the user's
+`HOME` and `PATH` (plain `sudo -u` would reset `PATH`).
+
 All privileged operations go through `run_as_root`, so authentication happens
 only in the terminal; commands left to polkit would open a desktop dialog.
 

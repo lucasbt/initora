@@ -149,6 +149,16 @@ run_as_root() {
   fi
 }
 
+# Runs a command as SETUP_USER with their HOME and ~/.local/bin in PATH. Plain
+# `sudo -u` resets PATH, so user-level installers report ~/.local/bin as missing
+# and some of them edit .bashrc to add it again.
+# Usage: run_as_setup_user <command> [args...]
+run_as_setup_user() {
+  local user="${SETUP_USER:-$USER}"
+  local user_home="${SETUP_HOME:-$HOME}"
+  sudo -u "$user" env HOME="$user_home" PATH="${user_home}/.local/bin:${PATH}" "$@"
+}
+
 # =============================================================================
 # Checks
 # =============================================================================

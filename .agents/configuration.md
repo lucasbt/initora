@@ -74,8 +74,9 @@ pinned in the repository. Maven and Gradle are always requested as `latest`.
 | :--- | :--- | :--- |
 | `ANDROID_HOME` | `~/Android/Sdk` | Android SDK root written to `.bashrc` |
 
-Android SDK subdirectories are created, but SDK packages and licenses are not
-accepted automatically. KVM group changes require logout/login.
+initora only sets the environment variables. The SDK is installed by Android
+Studio's setup wizard, and licenses are not accepted automatically. KVM group
+changes require a reboot.
 
 ## Graphics / NVIDIA
 

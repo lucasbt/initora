@@ -26,7 +26,7 @@ module_20_dev_tools() {
     sqlite-devel readline-devel \
     xz-devel tk-devel \
     libuuid-devel \
-    gtk3-devel
+    gtk3-devel egl-utils
 
   # ── 2. Version control (other steps may clone repositories)
   _install_git
@@ -166,8 +166,12 @@ _install_mise_runtimes() {
     maven@latest gradle@latest || \
     log_warn "Maven/Gradle could not be installed with mise — continuing."
 
-  _enable_corepack "$user" "$user_home" "$mise_bin" ||
+  if _enable_corepack "$user" "$user_home" "$mise_bin"; then
+    _prepare_package_managers "$user" "$user_home" "$mise_bin" ||
+      log_warn "Could not download pnpm/yarn — corepack will ask on first use."
+  else
     log_warn "corepack enable failed — continuing."
+  fi
 
   log_info "Installing global npm packages..."
   sudo -u "$user" env HOME="$user_home" "$mise_bin" exec -- \
@@ -198,6 +202,17 @@ _enable_corepack() {
     "${run[@]}" reshim
 }
 
+# Downloads pnpm and yarn during setup so their first use does not prompt.
+# Runs in the home directory to ignore any project-pinned version.
+# Usage: _prepare_package_managers <user> <user home> <mise binary>
+_prepare_package_managers() {
+  local user="$1" user_home="$2" mise_bin="$3"
+  local run=(sudo -u "$user" env HOME="$user_home" "$mise_bin")
+
+  "${run[@]}" exec -- corepack install --global pnpm@latest yarn@stable &&
+    "${run[@]}" exec -- sh -c 'cd "$HOME" && pnpm --version && yarn --version' >/dev/null
+}
+
 # =============================================================================
 # 4. AI CLI tools
 # =============================================================================
@@ -212,14 +227,11 @@ _install_ai_cli_tools() {
 # ── Antigravity (via curl/bash script) ────────────────────────────────────────
 
 _install_antigravity_cli() {
-  local user="${SETUP_USER:-$USER}"
-  local user_home="${SETUP_HOME:-$HOME}"
-
   step "Installing/Updating Antigravity"
 
   # Executa a instalação no contexto do usuário correto
-  sudo -u "$user" bash -c '
-    CURRENT=$(antigravity --version 2>/dev/null || echo "none")
+  run_as_setup_user bash -c '
+    CURRENT=$(agy --version 2>/dev/null || echo "none")
     echo "Current version: $CURRENT"
     echo "Fetching and running installer..."
 
@@ -250,15 +262,15 @@ _install_opencode() {
     log_info "OpenCode installed: $CURRENT"
     log_info "Checking updates..."
 
-    sudo -u "$user" "$binary" upgrade --check 2>/dev/null || true
-    sudo -u "$user" "$binary" upgrade 2>/dev/null || true
+    run_as_setup_user "$binary" upgrade --check 2>/dev/null || true
+    run_as_setup_user "$binary" upgrade 2>/dev/null || true
 
     return 0
   fi
 
   log_info "Downloading OpenCode installer..."
 
-  sudo -u "$user" bash -c "curl -fsSL https://opencode.ai/install | bash" || {
+  run_as_setup_user bash -c "curl -fsSL https://opencode.ai/install | bash" || {
     log_error "Failed to install OpenCode"
     return 1
   }
@@ -278,13 +290,12 @@ _install_claude_code() {
 
   step "Installing Claude Code"
 
-  local user="${SETUP_USER:-$USER}"
   local user_home="${SETUP_HOME:-$HOME}"
   local binary="${user_home}/.local/bin/claude"
 
   if [[ -x "$binary" ]]; then
     log_info "Checking Claude Code updates..."
-    sudo -u "$user" env HOME="$user_home" "$binary" update || \
+    run_as_setup_user "$binary" update || \
       log_warn "Claude Code update failed — continuing."
     ok "Claude Code CLI ready"
     return
@@ -297,7 +308,7 @@ _install_claude_code() {
   fi
 
   # pipefail keeps a curl failure from being masked by the piped shell
-  sudo -u "$user" env HOME="$user_home" \
+  run_as_setup_user \
     bash -c 'set -o pipefail; curl -fsSL https://claude.ai/install.sh | bash' || {
       log_error "Failed to install Claude Code"
       return 1
@@ -1114,7 +1125,9 @@ _configure_kvm() {
       log_error "Failed to add $user to libvirt/kvm groups"
       return 1
     }
-    log_warn "Log out and back in for the new libvirt/kvm groups to take effect."
+    # Lingering (enabled for Podman) keeps user services, and their old groups,
+    # running across a logout
+    log_warn "Reboot for the new libvirt/kvm groups to take effect."
   fi
 
   if ! run_as_root systemctl is-active --quiet libvirtd; then
@@ -1230,15 +1243,12 @@ _configure_android_env() {
 
   step "Configuring Android SDK environment"
 
-  local user="${SETUP_USER:-$USER}"
   local user_home="${SETUP_HOME:-$HOME}"
   local sdk="${ANDROID_HOME:-${user_home}/Android/Sdk}"
   local nvidia_line=""
 
-  sudo -u "$user" mkdir -p \
-    "$sdk/platform-tools" \
-    "$sdk/emulator" \
-    "$sdk/cmdline-tools/latest/bin"
+  # Only the environment is set here. Android Studio creates the SDK; empty
+  # placeholder directories would make Flutter treat it as present but broken.
 
   if lspci 2>/dev/null | grep -qi nvidia; then
     nvidia_line="alias emulador-nvidia='env ANDROID_EMU_GLES_MAX_VERSION=4.6 \"\$ANDROID_HOME/emulator/emulator\" -gpu host'"
@@ -1289,7 +1299,9 @@ _install_flutter() {
     >/dev/null 2>&1 || \
     log_warn "Flutter prefetch failed; run 'flutter --version' manually to diagnose."
 
-  log_warn "Accept Android licenses manually with: flutter doctor --android-licenses"
+  log_warn "Finish the Android SDK setup: run 'studio' and complete its wizard,"
+  log_warn "add 'Android SDK Command-line Tools' in SDK Manager, then run:"
+  log_warn "  flutter doctor --android-licenses"
   ok "Flutter SDK ready"
 }
 
