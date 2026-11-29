@@ -62,6 +62,8 @@ sourced by `initora`. They run in numeric order during a full installation.
 - **Editors:** VS Code settings (Java home from mise, Podman socket,
   terminal/font preferences) and Zed. IntelliJ IDEA and Pulsar are not installed.
 - **Cloud/API:** AWS CLI v2, kubectl (amd64), Bruno (latest x86_64 RPM from GitHub releases), Insomnia.
+  kubectl is the latest stable release from `dl.k8s.io`, verified by SHA-256 and
+  updated on re-runs when `/usr/local/bin/kubectl` is outdated.
 - **GUI tools:** DBeaver, Draw.io, Typora.
 - **Mobile:** KVM/libvirt (`qemu-kvm`, `virt-manager`, user groups, `libvirtd`),
   Android Studio (latest stable archive scraped from the official page), Flutter

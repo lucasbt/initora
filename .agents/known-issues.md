@@ -152,6 +152,14 @@ Kept `fastestmirror=True` after confirming it is a valid DNF5 option.
 - Added `doctor`, `version`, per-command help, multi-module install, and log
   history. Migration `0005` refreshes the installed completion.
 
+### 15. Outdated kubectl source
+
+**Status:** resolved.
+
+The legacy `storage.googleapis.com/kubernetes-release` bucket still answered, but
+served `v1.31.0` as stable. Module 20 now uses `dl.k8s.io`, verifies the
+checksum, and updates an outdated `/usr/local/bin/kubectl`.
+
 ## Current caveats
 
 - **No full integration test.** CI does not run modules, because they install

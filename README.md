@@ -387,7 +387,7 @@ Initora is built on a series of specialized scripts located in the `modules/` di
 - **Podman:** Rootless configuration with a user socket for IDE integration, Docker aliases, and native overlay storage (no `fuse-overlayfs`).
 - **Podman Desktop:** GUI client for container management with AppImage auto-update.
 - **AWS CLI v2:** Latest AWS command-line tools for infrastructure management.
-- **kubectl:** Kubernetes command-line tool for cluster management.
+- **kubectl:** Latest stable release from `dl.k8s.io`, checksum-verified and updated on re-runs.
 - **REST Clients:** Bruno (latest x86_64 RPM from GitHub releases) and Insomnia for API testing.
 
 **Databases & Documentation:**
