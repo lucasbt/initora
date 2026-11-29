@@ -465,7 +465,7 @@ Initora is built on a series of specialized scripts located in the `modules/` di
   - Hack, Meslo, Source Code Pro, Ubuntu Mono, and IBM Plex Mono (Blex Mono)
   - JetBrains Mono, Fira Code, and Cascadia Code come from Fedora RPM packages (`jetbrains-mono-fonts-all`, `fira-code-fonts`, `cascadia-code-fonts`)
   - All fonts include programming ligatures and Unicode glyphs for IDE/terminal use
-- **Microsoft Core Fonts:** Arial, Times New Roman, Courier New, etc. (via RPM installer).
+- **Microsoft Core Fonts:** Arial, Times New Roman, Courier New, etc. (via RPM installer). Disable with `INSTALL_MICROSOFT_FONTS=false`.
 - **Wallpaper Collections:** Downloads curated wallpaper collection from GitHub (~100+ high-quality images) if enabled.
 
 ---

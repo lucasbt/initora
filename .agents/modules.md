@@ -102,7 +102,8 @@ sourced by `initora`. They run in numeric order during a full installation.
   - IBM Plex Mono (Blex Mono; release asset `IBMPlexMono.zip`)
 - JetBrains Mono, Fira Code, and Cascadia Code come from RPM packages and are
   not downloaded again.
-- Installs Microsoft core fonts via the `msttcore-fonts-installer` RPM.
+- Installs Microsoft core fonts via the `msttcore-fonts-installer` RPM
+  (`INSTALL_MICROSOFT_FONTS`).
 - Optionally downloads the wallpaper collection (`INSTALL_WALLPAPERS`).
 - Does **not** disable ABRT, ModemManager, GNOME Remote Desktop,
   `NetworkManager-wait-online`, or DNF makecache units.
