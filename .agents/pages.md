@@ -44,7 +44,9 @@ internal documentation do not need a page update.
   header comment is not enough.
 - Mark conditional and optional behavior as such (NVIDIA only when detected,
   wallpapers ask first and default to no).
-- Disclose caveats that affect the user, including `gpgcheck=False`.
+- Disclose caveats that affect the user (reboots, manual steps, what
+  `uninstall` leaves behind). The DNF `gpgcheck` setting is left off the page by
+  maintainer decision.
 - Do not write the version number or counts that change often, such as the number
   of packages. Link to the releases page and `data/` instead.
 - The `apps` section lists highlights, not every package.
