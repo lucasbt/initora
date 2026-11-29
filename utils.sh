@@ -153,14 +153,17 @@ run_as_root() {
 # Checks
 # =============================================================================
 
-# Check whether an RPM package from a .rpm file is installed
+# Check whether a package is installed. Accepts a package name or a local .rpm
+# file; for a file, that exact version must be installed.
 is_rpm_installed() {
-  local rpm_file="$1"
+  local target="$1"
 
-  local package_name
-  package_name=$(rpm -qp --queryformat '%{NAME}\n' "$rpm_file" 2>/dev/null)
+  if [[ "$target" == *.rpm && -f "$target" ]]; then
+    target=$(rpm -qp --queryformat '%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}' \
+      "$target" 2>/dev/null) || return 1
+  fi
 
-  rpm -q "$package_name" &>/dev/null
+  [[ -n "$target" ]] && rpm -q "$target" &>/dev/null
 }
 
 # Check whether a Flatpak app is installed
@@ -189,14 +192,18 @@ is_service_active() {
 
 # Install RPM packages, skipping those already present
 dnf_install() {
-  local to_install=()
+  local to_install=() present=0
   for pkg in "$@"; do
     if ! is_rpm_installed "$pkg"; then
       to_install+=("$pkg")
     else
-      log_info "Package already installed: $pkg"
+      present=$((present + 1))
     fi
   done
+  # One summary line: package lists can hold well over a hundred names
+  if [[ $present -gt 0 ]]; then
+    log_info "Already installed: ${present} of $# package(s)"
+  fi
   if [[ ${#to_install[@]} -gt 0 ]]; then
     log_info "Installing RPMs: ${to_install[*]}"
     run_as_root dnf install -y --skip-broken --allowerasing --skip-unavailable "${to_install[@]}"
