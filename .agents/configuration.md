@@ -33,6 +33,7 @@ overwrites it. `bootstrap.sh` also creates it during installation.
 | `INSTALL_PODMAN_DESKTOP` | `true` | Install Podman Desktop |
 | `INSTALL_MISE` | `true` | Install mise and all language runtimes |
 | `INSTALL_OH_MY_POSH` | `true` | Install Oh My Posh with the `pure` theme |
+| `INSTALL_VSCODE_EXTENSIONS` | `true` | Install the extensions in `data/vscode-extensions.list` |
 | `INSTALL_KVM` | `true` | Install and configure KVM/libvirt |
 | `INSTALL_ANDROID_STUDIO` | `true` | Install Android Studio and configure Android env |
 | `INSTALL_FLUTTER` | `true` | Install the Flutter stable SDK |
@@ -155,6 +156,15 @@ Example:
 ```text
 org.gnome.desktop.interface color-scheme "${GNOME_COLOR_SCHEME}"
 ```
+
+### `data/vscode-extensions.list`
+
+One marketplace extension ID per line; `#` starts a comment.
+
+### `data/vscode-settings.json`
+
+Template for `~/.config/Code/User/settings.json`, copied only when that file does
+not exist. Keep it valid JSON, and add nothing that rewrites whole files on save.
 
 ## Adding a package
 

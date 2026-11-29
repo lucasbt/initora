@@ -58,11 +58,14 @@ sourced by `initora`. They run in numeric order during a full installation.
   Maven, and Gradle. Node setup also runs `corepack enable` and installs global
   npm tools. The activation block in `.bashrc` is managed idempotently.
 - **Containers:** rootless Podman, `podman-compose`, `podman-docker`, Buildah,
-  Skopeo, a `docker=podman` shell alias, and a user `podman.socket`. The VS
-  Code `DOCKER_HOST` uses the detected UID (`/run/user/<uid>/podman/podman.socket`).
+  Skopeo, a `docker=podman` shell alias, and a user `podman.socket`. VS Code is
+  pointed at the `podman` client.
   No `fuse-overlayfs` or custom `storage.conf` is written.
-- **Editors:** VS Code settings (Java home from mise, Podman socket,
-  terminal/font preferences) and Zed. IntelliJ IDEA and Pulsar are not installed.
+- **Editors:** Zed and VS Code. `settings.json` is copied from
+  `data/vscode-settings.json` only when missing (never overwritten). Format on
+  save uses `modifications`, so nothing rewrites whole files. Missing extensions
+  from `data/vscode-extensions.list` are installed; a failure only warns.
+  IntelliJ IDEA and Pulsar are not installed.
 - **Cloud/API:** AWS CLI v2, kubectl (amd64), Bruno (latest x86_64 RPM from GitHub releases), Insomnia.
   kubectl is the latest stable release from `dl.k8s.io`, verified by SHA-256 and
   updated on re-runs when `/usr/local/bin/kubectl` is outdated.

@@ -1,0 +1,26 @@
+# VS Code extensions installed by module 20, one marketplace ID per line.
+# Disable with INSTALL_VSCODE_EXTENSIONS=false.
+
+# Theme, GitHub and AI assistants
+GitHub.github-vscode-theme
+GitHub.vscode-pull-request-github
+anthropic.claude-code
+sst-dev.opencode
+
+# Java and Spring
+vscjava.vscode-java-pack
+vmware.vscode-boot-dev-pack
+
+# Rust and Go
+rust-lang.rust-analyzer
+golang.Go
+
+# Web: Node.js, React, Angular, Next.js
+dbaeumer.vscode-eslint
+esbenp.prettier-vscode
+Angular.ng-template
+bradlc.vscode-tailwindcss
+
+# Containers (Podman)
+ms-azuretools.vscode-containers
+ms-vscode-remote.remote-containers

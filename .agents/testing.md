@@ -173,12 +173,16 @@ before running.
     fc-list | grep -iE 'Hack|Meslo|Source Code Pro|Ubuntu Mono|IBM Plex Mono'
     fc-list | grep -i 'JetBrains Mono'
     ```
-13. **Claude Code**
+13. **VS Code**
+    - without `settings.json`, module 20 creates it; with one, it stays unchanged
+    - in a Git repository, saving formats only the modified lines
+    - `code --list-extensions` includes `data/vscode-extensions.list`
+14. **Claude Code**
     ```bash
     claude --version
     claude doctor
     ```
-14. **Uninstall**
+15. **Uninstall**
     ```bash
     initora uninstall
     ```
