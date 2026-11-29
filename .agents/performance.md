@@ -108,7 +108,8 @@ surrounded by initora markers and replaced idempotently.
 
 - Intel Gen12+ (Tiger Lake, Alder Lake, Meteor Lake) uses the iHD driver:
   `intel-media-driver`, not `libva-intel-driver` (which targets Haswell and older).
-- AMD uses `mesa-va-drivers` and `mesa-vdpau-drivers`.
+- AMD uses `mesa-va-drivers-freeworld` (RPM Fusion, with H.264/H.265) and
+  `mesa-vdpau-drivers` on releases that still ship it.
 - All GPUs get the common Mesa Vulkan/OpenGL renderer stack and libglvnd
   libraries.
 - NVIDIA uses RPM Fusion:
