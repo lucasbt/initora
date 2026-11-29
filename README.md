@@ -422,8 +422,9 @@ Initora is built on a series of specialized scripts located in the `modules/` di
 - **Visual Studio Code:**
   - `settings.json` created from [`data/vscode-settings.json`](data/vscode-settings.json) **only when you don't have one**: GitHub Dark Default theme, JetBrains Mono, per-language formatters, 2-space web files, and Podman for containers. To get the template again, remove your `~/.config/Code/User/settings.json` and re-run the module.
   - When mise has a JDK, the new file also points `java.configuration.runtimes` at `~/.local/share/mise/installs/java/global`, which survives Java upgrades. If the major version changes, update the `name` (`JavaSE-<major>`) in your file. Other runtimes reach VS Code through the `mise activate` block in `.bashrc`; log out and back in after the first run.
-  - **Format on save touches only modified lines** (based on Git), so existing code is not reformatted. Files without source control are not formatted, and Go and Rust are not formatted on save because their formatters don't support ranges. Use `Shift+Alt+F` to format a whole file. Organize imports and ESLint fixes are manual.
+  - **Format on save touches only modified lines** (based on Git), so existing code is not reformatted. Files without source control are not formatted, and Go and Rust are not formatted on save because their formatters don't support ranges. Use `Shift+Alt+F` to format a whole file. Java imports are organized on explicit save (`Ctrl+S`); other organize-imports actions, Java cleanups, and ESLint fixes are manual.
   - To format whole files in one project, add `"editor.formatOnSaveMode": "file"` to its `.vscode/settings.json`.
+  - Accessibility sounds are muted and screen-reader support is off. If you need them, remove `accessibility.signals.sounds.volume` and `editor.accessibilitySupport` from your file.
   - Extensions from [`data/vscode-extensions.list`](data/vscode-extensions.list) (GitHub, Claude Code, OpenCode, Java/Spring, Rust, Go, ESLint, Prettier, Angular, Tailwind, containers). Disable with `INSTALL_VSCODE_EXTENSIONS=false`.
 - **Zed:** Modern code editor (install via official script).
 

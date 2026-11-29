@@ -64,7 +64,9 @@ sourced by `initora`. They run in numeric order during a full installation.
 - **Editors:** Zed and VS Code. `settings.json` is copied from
   `data/vscode-settings.json` only when missing (never overwritten), adding the
   mise JDK (`installs/java/global`) to `java.configuration.runtimes`. Format on
-  save uses `modifications`, so nothing rewrites whole files. Missing extensions
+  save uses `modifications`; the only other save action organizes Java imports. The
+  template mutes accessibility sounds and turns screen-reader support off, by
+  maintainer preference. Missing extensions
   from `data/vscode-extensions.list` are installed; a failure only warns.
   IntelliJ IDEA and Pulsar are not installed.
 - **Cloud/API:** AWS CLI v2, kubectl (amd64), Bruno (latest x86_64 RPM from GitHub releases), Insomnia.
