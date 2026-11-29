@@ -10,7 +10,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="styles.css?v=1">
+    <meta name="description" content="Modular Bash toolkit that turns a fresh Fedora Workstation into a development environment.">
+
+    <link rel="stylesheet" href="styles.css?v=2">
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
@@ -22,7 +24,7 @@
             const code = button.previousElementSibling.innerText;
             navigator.clipboard.writeText(code).then(() => {
                 const originalText = button.textContent;
-                button.textContent = translations[currentLang]['common.copied'] || 'Copiado!';
+                button.textContent = translations[currentLang]['common.copied'] || 'Copied!';
                 button.classList.add('copied');
                 setTimeout(() => {
                     button.textContent = originalText;
@@ -45,151 +47,407 @@
     <!-- i18n: dicionário de traduções e lógica de troca de idioma -->
     <script>
         const translations = {
-            pt: {
-                'meta.title': 'Initora - Bootstrap Automatizado para Fedora Workstation',
-                'nav.features': 'Recursos',
-                'nav.install': 'Instalação',
-                'nav.docs': 'Documentação',
-                'nav.contributing': 'Contribuir',
-                'hero.title': 'Bootstrap Automatizado do Fedora Workstation para Desenvolvedores',
-                'hero.subtitle': 'Transforme uma instalação fresca do Fedora Workstation em um ambiente de desenvolvimento profissional, modular, otimizado e pronto para IA.',
-                'hero.btn.install': 'Instalar Agora',
-                'hero.btn.github': 'Ver no GitHub',
-                'features.title': '✨ Principais Características',
-                'features.f1.title': 'Arquitetura Modular',
-                'features.f1.desc': '5 módulos independentes para controle granular. Execute específicos ou tudo de uma vez.',
-                'features.f2.title': 'Foco no Desempenho',
-                'features.f2.desc': 'Parallelização DNF, otimização I/O NVMe/SATA e endurecimento do kernel.',
-                'features.f3.title': 'Caixa de ferramentas poliglota',
-                'features.f3.desc': 'Java, Node.js, Rust, Golang e mais - tudo gerenciado automaticamente.',
-                'features.f4.title': 'Preparado para IA',
-                'features.f4.desc': 'Suporte integrado para Antigravity CLI, GitHub Copilot CLI e OpenCode.',
-                'features.f5.title': 'Excelência Visual',
-                'features.f5.desc': 'Dark mode GNOME, 7 Nerd Fonts com ligaduras e wallpapers curados.',
-                'features.f6.title': 'Ecossistema Completo',
-                'features.f6.desc': 'VSCode, IntelliJ, Podman, kubectl, Obsidian, Bitwarden e muito mais.',
-                'install.title': '⚡️ Início Rápido',
-                'install.tab.quick': 'Instalação em Uma Linha',
-                'install.tab.manual': 'Instalação Manual',
-                'install.quick.desc': 'A forma mais fácil de provisionar seu sistema:',
-                'install.manual.desc': 'Se preferir inspecionar o código antes de executar:',
-                'common.copy': 'Copiar',
-                'common.copied': 'Copiado!',
-                'modules.title': '🔧 Módulos Disponíveis',
-                'modules.m1.title': 'System Base',
-                'modules.m1.desc': 'Setup core, DNF parallelization, RPM Fusion, codecs multimídia.',
-                'modules.m2.title': 'Packages',
-                'modules.m2.desc': 'Aplicativos nativos e em sandbox - Chrome, Obsidian, Bitwarden, VSCode.',
-                'modules.m3.title': 'Dev Tools',
-                'modules.m3.desc': 'Runtimes, IDEs, containers - Java, Node.js, Rust, Golang, Podman, kubectl.',
-                'modules.m4.title': 'Desktop',
-                'modules.m4.desc': 'Customização GNOME, Nerd Fonts, Ptyxis terminal personalizado.',
-                'modules.m5.title': 'Optimizations',
-                'modules.m5.desc': 'Tuning de kernel, scheduler I/O, SSD TRIM, gerenciamento de journal.',
-                'docs.title': '✐ Documentação',
-                'docs.cli.title': 'Comandos CLI',
-                'docs.cli.i1': '<code>initora</code> - Seletor interativo de módulos',
-                'docs.cli.i2': '<code>initora install</code> - Executar todos os 5 módulos',
-                'docs.cli.i3': '<code>initora install -m 20</code> - Executar módulo específico',
-                'docs.cli.i4': '<code>initora list</code> - Listar módulos disponíveis',
-                'docs.cli.i5': '<code>initora config</code> - Editar configuração',
-                'docs.custom.title': 'Customização',
-                'docs.custom.i1': 'Editar <code>~/.config/initora/initora.config</code>',
-                'docs.custom.i2': 'Adicionar pacotes RPM em <code>data/rpm-pkgs.list</code>',
-                'docs.custom.i3': 'Adicionar Flatpaks em <code>data/flatpak-pkgs.list</code>',
-                'docs.custom.i4': 'Criar novos módulos em <code>modules/</code>',
-                'docs.btn': 'Documentação Completa',
-                'contributing.title': '💪🏼 Contribua com o Projeto',
-                'contributing.desc': 'Contribuições são o que fazem a comunidade open-source um lugar incrível para aprender, inspirar e criar. Toda ajuda é bem-vinda!',
-                'contributing.steps.title': 'Como contribuir',
-                'contributing.step1': 'Faça um <strong>Fork</strong> do projeto.',
-                'contributing.step2': 'Crie sua <strong>Feature Branch</strong> (<code>git checkout -b feature/MinhaFeature</code>).',
-                'contributing.step3': 'Faça o <strong>Commit</strong> das suas alterações (<code>git commit -m \'Add some MinhaFeature\'</code>).',
-                'contributing.step4': 'Faça o <strong>Push</strong> para a Branch (<code>git push origin feature/MinhaFeature</code>).',
-                'contributing.step5': 'Abra um <strong>Pull Request</strong>.',
-                'contributing.guidelines.title': 'Diretrizes',
-                'contributing.guidelines.i1': 'Convenções de nomenclatura de branches (ex: <code>feature/</code>, <code>fix/</code>, <code>release/</code>)',
-                'contributing.guidelines.i2': 'Versionamento automatizado e fluxo de releases',
-                'contributing.guidelines.i3': 'Processo de Pull Request',
-                'contributing.btn': 'Ver o Manifesto de Contribuição',
-                'cta.title': 'Pronto para transformar seu Fedora?',
-                'cta.desc': 'Comece com um clique e tenha um ambiente de desenvolvimento completo em minutos.',
-                'cta.btn': 'Instalar Agora',
-                'footer.maintained': 'Mantido por',
-                'footer.license': 'Licença MIT',
-            },
             en: {
-                'meta.title': 'Initora - Automated Fedora Workstation Bootstrap',
-                'nav.features': 'Features',
-                'nav.install': 'Install',
-                'nav.docs': 'Docs',
-                'nav.contributing': 'Contributing',
-                'hero.title': 'Automated Fedora Workstation Bootstrap for Developers',
-                'hero.subtitle': 'Turn a fresh Fedora Workstation install into a professional, modular, optimized, AI-ready development environment.',
-                'hero.btn.install': 'Install Now',
-                'hero.btn.github': 'View on GitHub',
-                'features.title': '✨ Key Features',
-                'features.f1.title': 'Modular Architecture',
-                'features.f1.desc': '5 independent modules for granular control. Run specific ones or all at once.',
-                'features.f2.title': 'Performance-First',
-                'features.f2.desc': 'DNF parallelization, NVMe/SATA I/O tuning, and kernel hardening.',
-                'features.f3.title': 'Polyglot Toolchain',
-                'features.f3.desc': 'Java, Node.js, Rust, Golang, and more - all managed automatically.',
-                'features.f4.title': 'AI-Ready',
-                'features.f4.desc': 'Built-in support for Antigravity CLI, GitHub Copilot CLI, and OpenCode.',
-                'features.f5.title': 'Visual Excellence',
-                'features.f5.desc': 'GNOME dark mode, 7 Nerd Fonts with ligatures, and curated wallpapers.',
-                'features.f6.title': 'Complete Ecosystem',
-                'features.f6.desc': 'VSCode, IntelliJ, Podman, kubectl, Obsidian, Bitwarden, and much more.',
-                'install.title': '⚡️ Quick Start',
-                'install.tab.quick': 'One-Line Install',
-                'install.tab.manual': 'Manual Install',
-                'install.quick.desc': 'The easiest way to provision your system:',
-                'install.manual.desc': 'If you prefer to inspect the code before running it:',
-                'common.copy': 'Copy',
-                'common.copied': 'Copied!',
-                'modules.title': '🔧 Available Modules',
-                'modules.m1.title': 'System Base',
-                'modules.m1.desc': 'Core setup, DNF parallelization, RPM Fusion, multimedia codecs.',
-                'modules.m2.title': 'Packages',
-                'modules.m2.desc': 'Native and sandboxed apps - Chrome, Obsidian, Bitwarden, VSCode.',
-                'modules.m3.title': 'Dev Tools',
-                'modules.m3.desc': 'Runtimes, IDEs, containers - Java, Node.js, Rust, Golang, Podman, kubectl.',
-                'modules.m4.title': 'Desktop',
-                'modules.m4.desc': 'GNOME customization, Nerd Fonts, custom Ptyxis terminal.',
-                'modules.m5.title': 'Optimizations',
-                'modules.m5.desc': 'Kernel tuning, I/O scheduler, SSD TRIM, journal management.',
-                'docs.title': '✐ Documentation',
-                'docs.cli.title': 'CLI Commands',
-                'docs.cli.i1': '<code>initora</code> - Interactive module selector',
-                'docs.cli.i2': '<code>initora install</code> - Run all 5 modules',
-                'docs.cli.i3': '<code>initora install -m 20</code> - Run a specific module',
-                'docs.cli.i4': '<code>initora list</code> - List available modules',
-                'docs.cli.i5': '<code>initora config</code> - Edit configuration',
-                'docs.custom.title': 'Customization',
-                'docs.custom.i1': 'Edit <code>~/.config/initora/initora.config</code>',
-                'docs.custom.i2': 'Add RPM packages in <code>data/rpm-pkgs.list</code>',
-                'docs.custom.i3': 'Add Flatpaks in <code>data/flatpak-pkgs.list</code>',
-                'docs.custom.i4': 'Create new modules in <code>modules/</code>',
-                'docs.btn': 'Full Documentation',
-                'contributing.title': '💪🏼 Contribute to the Project',
-                'contributing.desc': 'Contributions are what make the open-source community an amazing place to learn, inspire, and create. All help is welcome!',
-                'contributing.steps.title': 'How to contribute',
-                'contributing.step1': 'Fork the <strong>Project</strong>.',
-                'contributing.step2': 'Create your <strong>Feature Branch</strong> (<code>git checkout -b feature/AmazingFeature</code>).',
-                'contributing.step3': 'Commit your <strong>Changes</strong> (<code>git commit -m \'Add some AmazingFeature\'</code>).',
-                'contributing.step4': 'Push to the <strong>Branch</strong> (<code>git push origin feature/AmazingFeature</code>).',
-                'contributing.step5': 'Open a <strong>Pull Request</strong>.',
-                'contributing.guidelines.title': 'Guidelines',
-                'contributing.guidelines.i1': 'Branch naming conventions (e.g., <code>feature/</code>, <code>fix/</code>, <code>release/</code>)',
-                'contributing.guidelines.i2': 'Automated versioning and release workflow',
-                'contributing.guidelines.i3': 'Pull request process',
-                'contributing.btn': 'View the Contribution Manifesto',
-                'cta.title': 'Ready to transform your Fedora?',
-                'cta.desc': 'Get started with one click and have a complete dev environment in minutes.',
-                'cta.btn': 'Install Now',
-                'footer.maintained': 'Maintained by',
-                'footer.license': 'MIT License',
+                "meta.title": "Initora - Automated Fedora Workstation Bootstrap",
+                "common.copy": "Copy",
+                "common.copied": "Copied!",
+                "nav.features": "Features",
+                "nav.install": "Install",
+                "nav.modules": "Modules",
+                "nav.apps": "Apps",
+                "nav.cli": "CLI",
+                "nav.config": "Config",
+                "nav.contributing": "Contributing",
+                "hero.title": "Automated Fedora Workstation Bootstrap for Developers",
+                "hero.subtitle": "Turn a fresh Fedora Workstation install into a modular, tuned, AI-ready development environment.",
+                "hero.btn.install": "Install Now",
+                "hero.btn.github": "View on GitHub",
+                "features.f1.title": "Modular and Re-runnable",
+                "features.f1.desc": "Five modules you can run one by one or all at once. Each skips what is already in place.",
+                "features.f2.title": "Polyglot Toolchain",
+                "features.f2.desc": "A single <code>mise</code> installation manages Java, Node.js, Python, Go, Rust, Maven, and Gradle.",
+                "features.f3.title": "AI-Ready",
+                "features.f3.desc": "Claude Code CLI, OpenCode CLI and Desktop, and Antigravity CLI, IDE, and Desktop.",
+                "features.f4.title": "Containers, Cloud and Mobile",
+                "features.f4.desc": "Rootless Podman, Podman Desktop, kubectl, AWS CLI, KVM, Android Studio, and Flutter.",
+                "features.f5.title": "Hybrid Graphics",
+                "features.f5.desc": "Detects Intel, AMD, and NVIDIA GPUs and installs the matching video acceleration drivers.",
+                "features.f6.title": "Focused Tuning",
+                "features.f6.desc": "Parallel DNF downloads, kernel <code>sysctl</code> values for development, and a bounded journal.",
+                "features.f7.title": "Desktop Polish",
+                "features.f7.desc": "GNOME dark mode, fixed workspaces, a configured Ptyxis terminal, and developer fonts.",
+                "features.f8.title": "Friendly CLI",
+                "features.f8.desc": "Interactive menu, Bash tab-completion, health check, per-run logs, and a GNOME menu entry.",
+                "features.title": "✨ Key Features",
+                "requirements.system.i1": "Fedora Workstation 40 or newer (developed against Fedora 44)",
+                "requirements.system.i2": "<code>x86_64</code> only",
+                "requirements.system.i3": "At least 16 GiB of RAM and an NVMe SSD",
+                "requirements.system.i4": "A regular user with <code>sudo</code> access (do not run as root)",
+                "requirements.gpu.i1": "<strong>Intel</strong> Gen12+ (11th gen or newer): <code>intel-media-driver</code>. Older GPUs work without hardware video acceleration.",
+                "requirements.gpu.i2": "<strong>AMD</strong> RDNA 1+ (RX 5000 or newer): Mesa VA-API drivers from RPM Fusion",
+                "requirements.gpu.i3": "<strong>NVIDIA</strong> Turing+ (RTX 20 or newer): <code>akmod-nvidia</code>, CUDA libraries, and VA-API",
+                "requirements.gpu.i4": "With Secure Boot enabled, enroll the akmods key (<code>sudo mokutil --import /etc/pki/akmods/certs/public_key.der</code>) and reboot",
+                "requirements.system.title": "System",
+                "requirements.gpu.title": "Graphics",
+                "requirements.title": "🧰 Requirements",
+                "install.step1": "Check that the installation is healthy.",
+                "install.step2": "Choose what gets installed.",
+                "install.step3": "See the available modules.",
+                "install.step4": "Run the full setup, or one module with <code>initora install dev-tools</code>.",
+                "install.step5": "Review what happened.",
+                "install.tab.quick": "One-Line Install",
+                "install.tab.manual": "Manual Install",
+                "install.quick.desc": "The easiest way to provision your system:",
+                "install.manual.desc": "If you prefer to inspect the code before running it:",
+                "install.note": "The bootstrap asks before installing missing dependencies (<code>git</code>, <code>curl</code>, <code>gum</code>, <code>bash-completion</code>). It only installs initora: modules run when you ask for them.",
+                "install.steps.title": "First steps",
+                "install.title": "⚡️ Quick Start",
+                "modules.m00.title": "System Base",
+                "modules.m00.desc": "DNF, repositories, drivers, multimedia, and system update.",
+                "modules.m00.i1": "Tunes DNF: parallel downloads, <code>fastestmirror</code>, no weak dependencies",
+                "modules.m00.i2": "Adds RPM Fusion Free and Non-Free and removes the PyCharm COPR and Steam repositories",
+                "modules.m00.i3": "Upgrades the system, removes orphaned packages, and updates firmware with <code>fwupdmgr</code>",
+                "modules.m00.i4": "Detects the GPU and installs the matching VA-API and Vulkan stack",
+                "modules.m00.i5": "Installs full FFmpeg, GStreamer plugins, codecs, and VLC",
+                "modules.m00.i6": "Installs base utilities and creates the initora directories",
+                "modules.m10.title": "Packages",
+                "modules.m10.desc": "Everyday applications from RPM, Flathub, and vendors.",
+                "modules.m10.i1": "Google Chrome, Bitwarden (desktop and CLI), and Obsidian",
+                "modules.m10.i2": "Adds the Microsoft repository for Visual Studio Code",
+                "modules.m10.i3": "Installs every package in <code>data/rpm-pkgs.list</code>",
+                "modules.m10.i4": "Replaces the Fedora Flatpak remote with Flathub",
+                "modules.m10.i5": "Installs every app in <code>data/flatpak-pkgs.list</code>",
+                "modules.m20.title": "Dev Tools",
+                "modules.m20.desc": "Runtimes, containers, editors, mobile, and AI tools.",
+                "modules.m20.i1": "Build dependencies, Git, Git LFS, <code>git-delta</code>, and Meld",
+                "modules.m20.i2": "<code>mise</code> with Java and Node.js LTS, latest Python, Go, and Rust, plus Maven and Gradle",
+                "modules.m20.i3": "Corepack with pnpm and Yarn, plus global TypeScript, Prettier, and ESLint",
+                "modules.m20.i4": "Rootless Podman with a user socket, <code>docker</code> alias, and Podman Desktop",
+                "modules.m20.i5": "VS Code settings and extensions, and the Zed editor",
+                "modules.m20.i6": "kubectl, AWS CLI v2, API clients, and database and writing tools",
+                "modules.m20.i7": "KVM/libvirt, Android Studio, and the Flutter SDK",
+                "modules.m20.i8": "Oh My Posh prompt and the AI coding tools",
+                "modules.m30.title": "Desktop",
+                "modules.m30.desc": "GNOME settings, terminal, search, and fonts.",
+                "modules.m30.i1": "Dark theme, Papirus icons, Inter and JetBrains Mono fonts, and initora wallpaper",
+                "modules.m30.i2": "Night Light, three fixed workspaces, window buttons, power, touchpad, Files, and privacy settings",
+                "modules.m30.i3": "<code>Super+T</code> opens the terminal, <code>Super+Print</code> annotates a screenshot, <code>Super+1…4</code> switches workspaces",
+                "modules.m30.i4": "Ptyxis profile: palette, scrollback, and login shell; asterisks while typing the <code>sudo</code> password",
+                "modules.m30.i5": "File indexing for GNOME search, and no automatic GNOME Software update checks",
+                "modules.m30.i6": "Hack, Meslo, Source Code Pro, Ubuntu Mono, and IBM Plex Mono Nerd Fonts, plus Microsoft core fonts",
+                "modules.m30.i7": "Optional wallpaper collection: it asks first, and the default answer is no",
+                "modules.m40.title": "Optimizations",
+                "modules.m40.desc": "Small, explicit kernel and journal tuning.",
+                "modules.m40.i1": "<code>vm.swappiness=10</code>",
+                "modules.m40.i2": "Higher <code>inotify</code> limits for editors and build tools",
+                "modules.m40.i3": "TCP Fast Open and larger network backlogs for container workloads",
+                "modules.m40.i4": "systemd journal limited to 1 GB and 10 files",
+                "modules.title": "🔧 Modules",
+                "modules.intro": "Select a module to see what it does.",
+                "source.script": "Official installer",
+                "source.binary": "Official binary",
+                "source.archive": "Official archive",
+                "source.git": "Git clone",
+                "source.download": "Download",
+                "apps.runtimes": "Languages and Runtimes",
+                "apps.ai": "AI Tools",
+                "apps.containers": "Containers and Cloud",
+                "apps.editors": "Editors and Data",
+                "apps.mobile": "Mobile and Virtualization",
+                "apps.apps": "Applications",
+                "apps.terminal": "Terminal Utilities",
+                "apps.fonts": "Fonts and Icons",
+                "apps.note": "Highlights only. The full RPM and Flatpak lists are in <a href=\"https://github.com/lucasbt/initora/tree/main/data\" target=\"_blank\" rel=\"noopener\">data/</a>.",
+                "apps.title": "📦 What Gets Installed",
+                "cli.change.yes": "Yes",
+                "cli.change.no": "No",
+                "cli.change.after": "After selection",
+                "cli.change.needed": "If needed",
+                "cli.change.config": "Config file only",
+                "cli.c1": "Interactive module menu",
+                "cli.c2": "Run the chosen modules; without arguments, asks before running all",
+                "cli.c3": "Full setup without questions about which modules (<code>install --all</code>)",
+                "cli.c4": "List the modules",
+                "cli.c5": "Check the local installation",
+                "cli.c6": "Self-update and apply migrations",
+                "cli.c7": "Apply pending migrations only",
+                "cli.c8": "Edit your configuration",
+                "cli.c9": "View execution logs (<code>--list</code>, <code>--follow</code>)",
+                "cli.c10": "Remove initora",
+                "cli.c11": "Show help",
+                "cli.c12": "Show the version",
+                "cli.head.cmd": "Command",
+                "cli.head.desc": "What it does",
+                "cli.head.change": "Changes?",
+                "cli.notes.i1": "Separate modules with spaces. Comma lists such as <code>20,30</code> are rejected.",
+                "cli.notes.i2": "Modules run in numeric order, each one once. Arguments are validated before <code>sudo</code> is requested.",
+                "cli.notes.i3": "Exit codes: <code>0</code> success, <code>1</code> failure, <code>2</code> usage error.",
+                "cli.notes.i4": "Colors are disabled without a terminal or when <code>NO_COLOR</code> is set.",
+                "cli.title": "💻 Command Line",
+                "config.t1": "Codecs, FFmpeg, and graphics drivers",
+                "config.t2": "Firmware updates",
+                "config.t3": "NVIDIA driver",
+                "config.t4": "Flathub and the Flatpak list",
+                "config.t5": "mise and all runtimes",
+                "config.t6": "Podman Desktop",
+                "config.t7": "<code>docker=podman</code> alias",
+                "config.t8": "VS Code extensions",
+                "config.t9": "KVM and virt-manager",
+                "config.t10": "Android Studio",
+                "config.t11": "Flutter SDK",
+                "config.t12": "Oh My Posh prompt",
+                "config.t13": "Claude Code",
+                "config.t14": "OpenCode Desktop",
+                "config.t15": "Antigravity IDE and Desktop",
+                "config.t16": "Offer the wallpaper collection",
+                "config.t17": "File indexing for search",
+                "config.toggles.title": "Switches (all enabled by default)",
+                "config.custom.i1": "Edit <code>~/.config/initora/initora.config</code> with <code>initora config</code>. Updates never overwrite it.",
+                "config.custom.i2": "Pin versions, for example <code>MISE_NODE_VERSION=22</code>",
+                "config.custom.i3": "Add RPM packages in <code>data/rpm-pkgs.list</code>",
+                "config.custom.i4": "Add Flatpaks (<code>remote app_id</code>) in <code>data/flatpak-pkgs.list</code>",
+                "config.custom.i5": "Add GNOME settings in <code>data/gnome-settings.list</code> and VS Code extensions in <code>data/vscode-extensions.list</code>",
+                "config.custom.i6": "Create new modules as <code>modules/NN-name.sh</code>",
+                "config.custom.i7": "Changes to files inside the installation directory are discarded by <code>initora update</code> (it asks first). Keep lasting changes in a fork.",
+                "config.custom.title": "Customization",
+                "config.btn": "Full Documentation",
+                "config.title": "⚙️ Configuration",
+                "safety.protects.i1": "Modules are safe to re-run and skip what is already installed",
+                "safety.protects.i2": "Your initora config is never overwritten; VS Code <code>settings.json</code> is created only when missing",
+                "safety.protects.i3": "<code>dnf.conf</code> is backed up before changes",
+                "safety.protects.i4": "Authentication happens in the terminal, and system services are not disabled",
+                "safety.protects.i5": "Every install, update, and migration run has its own log; the last 10 are kept",
+                "safety.protects.i6": "Migrations clean up leftovers of older versions and change nothing when there is nothing to fix",
+                "safety.know.i1": "DNF is configured with <code>gpgcheck=False</code>, the global default, because some third-party repositories require it. Repositories that do not enable the check themselves, and downloaded RPMs, are not signature-verified.",
+                "safety.know.i2": "Several tools come from vendor scripts and downloads fetched over HTTPS",
+                "safety.know.i3": "Re-running modules reapplies DNF, kernel, and GNOME settings from your config",
+                "safety.know.i4": "Some steps need a reboot: NVIDIA driver, new virtualization groups, and runtimes in graphical apps",
+                "safety.know.i5": "The Android SDK is finished by hand: run <code>studio</code>, add the Command-line Tools, then <code>flutter doctor --android-licenses</code>",
+                "safety.know.i6": "<code>initora uninstall</code> removes initora, not the installed packages or system changes",
+                "safety.protects.title": "How it protects your system",
+                "safety.know.title": "Know before you run",
+                "safety.title": "🔐 Safety and Behavior",
+                "contributing.step1": "<strong>Fork</strong> the project.",
+                "contributing.step2": "Create a branch from an up-to-date <code>main</code> (<code>git checkout -b feature/amazing-feature</code>).",
+                "contributing.step3": "Commit with <strong>Conventional Commits</strong> (<code>git commit -m 'feat: add amazing feature'</code>).",
+                "contributing.step4": "<strong>Push</strong> the branch (<code>git push origin feature/amazing-feature</code>).",
+                "contributing.step5": "Open a <strong>Pull Request</strong> into <code>main</code>.",
+                "contributing.guidelines.i1": "The branch prefix sets the version bump: <code>major/</code>, <code>feature/</code>, <code>fix/</code>, <code>chore/</code>",
+                "contributing.guidelines.i2": "<code>docs/</code> branches do not bump the version or create a release",
+                "contributing.guidelines.i3": "Every change reaches <code>main</code> through a pull request with passing CI",
+                "contributing.guidelines.i4": "Versioning and releases are automated",
+                "contributing.steps.title": "How to contribute",
+                "contributing.guidelines.title": "Guidelines",
+                "contributing.btn": "Read the Contributing Guide",
+                "contributing.title": "💪🏼 Contribute",
+                "contributing.intro": "Contributions are what make the open-source community an amazing place to learn, inspire, and create. All help is welcome!",
+                "cta.title": "Ready to transform your Fedora?",
+                "cta.desc": "One command installs initora; you choose which modules run.",
+                "cta.btn": "Install Now",
+                "footer.maintained": "Maintained by",
+                "footer.license": "MIT License",
+                "footer.releases": "Releases",
+            },
+            pt: {
+                "meta.title": "Initora - Bootstrap Automatizado para Fedora Workstation",
+                "common.copy": "Copiar",
+                "common.copied": "Copiado!",
+                "nav.features": "Recursos",
+                "nav.install": "Instalação",
+                "nav.modules": "Módulos",
+                "nav.apps": "Apps",
+                "nav.cli": "CLI",
+                "nav.config": "Configuração",
+                "nav.contributing": "Contribuir",
+                "hero.title": "Bootstrap Automatizado do Fedora Workstation para Desenvolvedores",
+                "hero.subtitle": "Transforme uma instalação nova do Fedora Workstation em um ambiente de desenvolvimento modular, ajustado e pronto para IA.",
+                "hero.btn.install": "Instalar Agora",
+                "hero.btn.github": "Ver no GitHub",
+                "features.f1.title": "Modular e Reexecutável",
+                "features.f1.desc": "Cinco módulos para executar um a um ou todos de uma vez. Cada um pula o que já está pronto.",
+                "features.f2.title": "Ferramentas Poliglotas",
+                "features.f2.desc": "Uma única instalação do <code>mise</code> gerencia Java, Node.js, Python, Go, Rust, Maven e Gradle.",
+                "features.f3.title": "Pronto para IA",
+                "features.f3.desc": "Claude Code CLI, OpenCode CLI e Desktop, e Antigravity CLI, IDE e Desktop.",
+                "features.f4.title": "Containers, Cloud e Mobile",
+                "features.f4.desc": "Podman rootless, Podman Desktop, kubectl, AWS CLI, KVM, Android Studio e Flutter.",
+                "features.f5.title": "Gráficos Híbridos",
+                "features.f5.desc": "Detecta GPUs Intel, AMD e NVIDIA e instala os drivers de aceleração de vídeo correspondentes.",
+                "features.f6.title": "Ajustes Pontuais",
+                "features.f6.desc": "Downloads paralelos no DNF, valores de <code>sysctl</code> para desenvolvimento e journal limitado.",
+                "features.f7.title": "Desktop Ajustado",
+                "features.f7.desc": "Modo escuro no GNOME, workspaces fixos, terminal Ptyxis configurado e fontes para código.",
+                "features.f8.title": "CLI Amigável",
+                "features.f8.desc": "Menu interativo, autocompletar no Bash, diagnóstico, logs por execução e atalho no menu do GNOME.",
+                "features.title": "✨ Principais Características",
+                "requirements.system.i1": "Fedora Workstation 40 ou mais recente (desenvolvido no Fedora 44)",
+                "requirements.system.i2": "Somente <code>x86_64</code>",
+                "requirements.system.i3": "No mínimo 16 GiB de RAM e SSD NVMe",
+                "requirements.system.i4": "Usuário comum com acesso a <code>sudo</code> (não execute como root)",
+                "requirements.gpu.i1": "<strong>Intel</strong> Gen12+ (11ª geração ou mais nova): <code>intel-media-driver</code>. GPUs anteriores funcionam sem aceleração de vídeo por hardware.",
+                "requirements.gpu.i2": "<strong>AMD</strong> RDNA 1+ (RX 5000 ou mais nova): drivers VA-API Mesa do RPM Fusion",
+                "requirements.gpu.i3": "<strong>NVIDIA</strong> Turing+ (RTX 20 ou mais nova): <code>akmod-nvidia</code>, bibliotecas CUDA e VA-API",
+                "requirements.gpu.i4": "Com Secure Boot ativo, registre a chave do akmods (<code>sudo mokutil --import /etc/pki/akmods/certs/public_key.der</code>) e reinicie",
+                "requirements.system.title": "Sistema",
+                "requirements.gpu.title": "Placa de vídeo",
+                "requirements.title": "🧰 Requisitos",
+                "install.step1": "Confira se a instalação está saudável.",
+                "install.step2": "Escolha o que será instalado.",
+                "install.step3": "Veja os módulos disponíveis.",
+                "install.step4": "Execute o setup completo, ou um módulo com <code>initora install dev-tools</code>.",
+                "install.step5": "Revise o que aconteceu.",
+                "install.tab.quick": "Instalação em Uma Linha",
+                "install.tab.manual": "Instalação Manual",
+                "install.quick.desc": "A forma mais fácil de provisionar seu sistema:",
+                "install.manual.desc": "Se preferir inspecionar o código antes de executar:",
+                "install.note": "O bootstrap pergunta antes de instalar dependências ausentes (<code>git</code>, <code>curl</code>, <code>gum</code>, <code>bash-completion</code>). Ele apenas instala o initora: os módulos rodam quando você pedir.",
+                "install.steps.title": "Primeiros passos",
+                "install.title": "⚡️ Início Rápido",
+                "modules.m00.title": "Base do Sistema",
+                "modules.m00.desc": "DNF, repositórios, drivers, multimídia e atualização do sistema.",
+                "modules.m00.i1": "Ajusta o DNF: downloads paralelos, <code>fastestmirror</code>, sem dependências fracas",
+                "modules.m00.i2": "Adiciona RPM Fusion Free e Non-Free e remove os repositórios PyCharm COPR e Steam",
+                "modules.m00.i3": "Atualiza o sistema, remove pacotes órfãos e atualiza o firmware com <code>fwupdmgr</code>",
+                "modules.m00.i4": "Detecta a GPU e instala a pilha VA-API e Vulkan correspondente",
+                "modules.m00.i5": "Instala FFmpeg completo, plugins GStreamer, codecs e VLC",
+                "modules.m00.i6": "Instala utilitários básicos e cria os diretórios do initora",
+                "modules.m10.title": "Pacotes",
+                "modules.m10.desc": "Aplicativos do dia a dia via RPM, Flathub e fornecedores.",
+                "modules.m10.i1": "Google Chrome, Bitwarden (desktop e CLI) e Obsidian",
+                "modules.m10.i2": "Adiciona o repositório da Microsoft para o Visual Studio Code",
+                "modules.m10.i3": "Instala todos os pacotes de <code>data/rpm-pkgs.list</code>",
+                "modules.m10.i4": "Substitui o remoto Flatpak do Fedora pelo Flathub",
+                "modules.m10.i5": "Instala todos os apps de <code>data/flatpak-pkgs.list</code>",
+                "modules.m20.title": "Ferramentas de Desenvolvimento",
+                "modules.m20.desc": "Runtimes, containers, editores, mobile e ferramentas de IA.",
+                "modules.m20.i1": "Dependências de compilação, Git, Git LFS, <code>git-delta</code> e Meld",
+                "modules.m20.i2": "<code>mise</code> com Java e Node.js LTS, Python, Go e Rust mais recentes, além de Maven e Gradle",
+                "modules.m20.i3": "Corepack com pnpm e Yarn, além de TypeScript, Prettier e ESLint globais",
+                "modules.m20.i4": "Podman rootless com socket de usuário, alias <code>docker</code> e Podman Desktop",
+                "modules.m20.i5": "Configurações e extensões do VS Code, e o editor Zed",
+                "modules.m20.i6": "kubectl, AWS CLI v2, clientes de API e ferramentas de banco de dados e escrita",
+                "modules.m20.i7": "KVM/libvirt, Android Studio e o SDK do Flutter",
+                "modules.m20.i8": "Prompt Oh My Posh e as ferramentas de IA para código",
+                "modules.m30.title": "Desktop",
+                "modules.m30.desc": "Configurações do GNOME, terminal, busca e fontes.",
+                "modules.m30.i1": "Tema escuro, ícones Papirus, fontes Inter e JetBrains Mono e papel de parede do initora",
+                "modules.m30.i2": "Luz noturna, três workspaces fixos, botões de janela, energia, touchpad, Arquivos e privacidade",
+                "modules.m30.i3": "<code>Super+T</code> abre o terminal, <code>Super+Print</code> anota uma captura, <code>Super+1…4</code> troca de workspace",
+                "modules.m30.i4": "Perfil do Ptyxis: paleta, histórico e shell de login; asteriscos ao digitar a senha do <code>sudo</code>",
+                "modules.m30.i5": "Indexação de arquivos para a busca do GNOME, sem checagem automática de atualizações no GNOME Software",
+                "modules.m30.i6": "Nerd Fonts Hack, Meslo, Source Code Pro, Ubuntu Mono e IBM Plex Mono, além das fontes da Microsoft",
+                "modules.m30.i7": "Coleção de papéis de parede opcional: pergunta antes, e a resposta padrão é não",
+                "modules.m40.title": "Otimizações",
+                "modules.m40.desc": "Ajustes pequenos e explícitos de kernel e journal.",
+                "modules.m40.i1": "<code>vm.swappiness=10</code>",
+                "modules.m40.i2": "Limites maiores de <code>inotify</code> para editores e ferramentas de build",
+                "modules.m40.i3": "TCP Fast Open e filas de rede maiores para cargas com containers",
+                "modules.m40.i4": "Journal do systemd limitado a 1 GB e 10 arquivos",
+                "modules.title": "🔧 Módulos",
+                "modules.intro": "Selecione um módulo para ver o que ele faz.",
+                "source.script": "Instalador oficial",
+                "source.binary": "Binário oficial",
+                "source.archive": "Pacote oficial",
+                "source.git": "Git clone",
+                "source.download": "Download",
+                "apps.runtimes": "Linguagens e Runtimes",
+                "apps.ai": "Ferramentas de IA",
+                "apps.containers": "Containers e Cloud",
+                "apps.editors": "Editores e Dados",
+                "apps.mobile": "Mobile e Virtualização",
+                "apps.apps": "Aplicativos",
+                "apps.terminal": "Utilitários de Terminal",
+                "apps.fonts": "Fontes e Ícones",
+                "apps.note": "Apenas os destaques. As listas completas de RPM e Flatpak estão em <a href=\"https://github.com/lucasbt/initora/tree/main/data\" target=\"_blank\" rel=\"noopener\">data/</a>.",
+                "apps.title": "📦 O Que É Instalado",
+                "cli.change.yes": "Sim",
+                "cli.change.no": "Não",
+                "cli.change.after": "Após a seleção",
+                "cli.change.needed": "Se necessário",
+                "cli.change.config": "Só o arquivo de config",
+                "cli.c1": "Menu interativo de módulos",
+                "cli.c2": "Executa os módulos escolhidos; sem argumentos, pergunta antes de rodar todos",
+                "cli.c3": "Setup completo sem perguntar sobre os módulos (<code>install --all</code>)",
+                "cli.c4": "Lista os módulos",
+                "cli.c5": "Verifica a instalação local",
+                "cli.c6": "Atualiza o initora e aplica migrations",
+                "cli.c7": "Aplica apenas migrations pendentes",
+                "cli.c8": "Edita sua configuração",
+                "cli.c9": "Mostra os logs de execução (<code>--list</code>, <code>--follow</code>)",
+                "cli.c10": "Remove o initora",
+                "cli.c11": "Mostra a ajuda",
+                "cli.c12": "Mostra a versão",
+                "cli.head.cmd": "Comando",
+                "cli.head.desc": "O que faz",
+                "cli.head.change": "Altera?",
+                "cli.notes.i1": "Separe os módulos com espaços. Listas com vírgula como <code>20,30</code> são rejeitadas.",
+                "cli.notes.i2": "Os módulos rodam em ordem numérica, uma vez cada. Os argumentos são validados antes de pedir <code>sudo</code>.",
+                "cli.notes.i3": "Códigos de saída: <code>0</code> sucesso, <code>1</code> falha, <code>2</code> erro de uso.",
+                "cli.notes.i4": "As cores são desativadas sem terminal ou quando <code>NO_COLOR</code> está definida.",
+                "cli.title": "💻 Linha de Comando",
+                "config.t1": "Codecs, FFmpeg e drivers de vídeo",
+                "config.t2": "Atualização de firmware",
+                "config.t3": "Driver NVIDIA",
+                "config.t4": "Flathub e a lista de Flatpaks",
+                "config.t5": "mise e todos os runtimes",
+                "config.t6": "Podman Desktop",
+                "config.t7": "Alias <code>docker=podman</code>",
+                "config.t8": "Extensões do VS Code",
+                "config.t9": "KVM e virt-manager",
+                "config.t10": "Android Studio",
+                "config.t11": "SDK do Flutter",
+                "config.t12": "Prompt Oh My Posh",
+                "config.t13": "Claude Code",
+                "config.t14": "OpenCode Desktop",
+                "config.t15": "Antigravity IDE e Desktop",
+                "config.t16": "Oferecer a coleção de papéis de parede",
+                "config.t17": "Indexação de arquivos para busca",
+                "config.toggles.title": "Chaves (todas ativas por padrão)",
+                "config.custom.i1": "Edite <code>~/.config/initora/initora.config</code> com <code>initora config</code>. Atualizações nunca o sobrescrevem.",
+                "config.custom.i2": "Fixe versões, por exemplo <code>MISE_NODE_VERSION=22</code>",
+                "config.custom.i3": "Adicione pacotes RPM em <code>data/rpm-pkgs.list</code>",
+                "config.custom.i4": "Adicione Flatpaks (<code>remote app_id</code>) em <code>data/flatpak-pkgs.list</code>",
+                "config.custom.i5": "Adicione ajustes do GNOME em <code>data/gnome-settings.list</code> e extensões do VS Code em <code>data/vscode-extensions.list</code>",
+                "config.custom.i6": "Crie novos módulos como <code>modules/NN-name.sh</code>",
+                "config.custom.i7": "Alterações em arquivos do diretório de instalação são descartadas pelo <code>initora update</code> (ele pergunta antes). Mantenha mudanças permanentes em um fork.",
+                "config.custom.title": "Customização",
+                "config.btn": "Documentação Completa",
+                "config.title": "⚙️ Configuração",
+                "safety.protects.i1": "Os módulos podem ser reexecutados com segurança e pulam o que já está instalado",
+                "safety.protects.i2": "Sua configuração do initora nunca é sobrescrita; o <code>settings.json</code> do VS Code só é criado se não existir",
+                "safety.protects.i3": "O <code>dnf.conf</code> ganha backup antes de ser alterado",
+                "safety.protects.i4": "A autenticação acontece no terminal, e serviços do sistema não são desativados",
+                "safety.protects.i5": "Cada instalação, atualização ou migração tem seu próprio log; os 10 últimos são mantidos",
+                "safety.protects.i6": "Migrations limpam resíduos de versões antigas e não mudam nada quando não há o que corrigir",
+                "safety.know.i1": "O DNF é configurado com <code>gpgcheck=False</code>, como padrão global, porque alguns repositórios de terceiros exigem. Repositórios que não ativam a checagem por conta própria, e RPMs baixados, não têm a assinatura verificada.",
+                "safety.know.i2": "Várias ferramentas vêm de scripts e downloads de fornecedores obtidos via HTTPS",
+                "safety.know.i3": "Reexecutar os módulos reaplica as configurações de DNF, kernel e GNOME definidas na sua config",
+                "safety.know.i4": "Alguns passos exigem reiniciar: driver NVIDIA, novos grupos de virtualização e runtimes em apps gráficos",
+                "safety.know.i5": "O SDK Android é concluído manualmente: rode <code>studio</code>, adicione as Command-line Tools e depois <code>flutter doctor --android-licenses</code>",
+                "safety.know.i6": "<code>initora uninstall</code> remove o initora, não os pacotes instalados nem as mudanças no sistema",
+                "safety.protects.title": "Como protege seu sistema",
+                "safety.know.title": "Saiba antes de executar",
+                "safety.title": "🔐 Segurança e Comportamento",
+                "contributing.step1": "Faça um <strong>fork</strong> do projeto.",
+                "contributing.step2": "Crie uma branch a partir da <code>main</code> atualizada (<code>git checkout -b feature/minha-feature</code>).",
+                "contributing.step3": "Faça commits no padrão <strong>Conventional Commits</strong> (<code>git commit -m 'feat: adiciona minha feature'</code>).",
+                "contributing.step4": "Faça o <strong>push</strong> da branch (<code>git push origin feature/minha-feature</code>).",
+                "contributing.step5": "Abra um <strong>Pull Request</strong> para a <code>main</code>.",
+                "contributing.guidelines.i1": "O prefixo da branch define a versão: <code>major/</code>, <code>feature/</code>, <code>fix/</code>, <code>chore/</code>",
+                "contributing.guidelines.i2": "Branches <code>docs/</code> não alteram a versão nem geram release",
+                "contributing.guidelines.i3": "Toda mudança chega à <code>main</code> por pull request com CI aprovado",
+                "contributing.guidelines.i4": "Versionamento e releases são automatizados",
+                "contributing.steps.title": "Como contribuir",
+                "contributing.guidelines.title": "Diretrizes",
+                "contributing.btn": "Ler o Guia de Contribuição",
+                "contributing.title": "💪🏼 Contribua",
+                "contributing.intro": "Contribuições são o que fazem da comunidade open source um lugar incrível para aprender, inspirar e criar. Toda ajuda é bem-vinda!",
+                "cta.title": "Pronto para transformar seu Fedora?",
+                "cta.desc": "Um comando instala o initora; você escolhe quais módulos executar.",
+                "cta.btn": "Instalar Agora",
+                "footer.maintained": "Mantido por",
+                "footer.license": "Licença MIT",
+                "footer.releases": "Versões",
             }
         };
 
@@ -244,10 +502,13 @@
                     </h1>
                     <ul class="nav-links">
                         <li><a href="#features" data-i18n="nav.features">Features</a></li>
-                        <li><a href="#install" data-i18n="nav.install">Instalação</a></li>
-                        <li><a href="#docs" data-i18n="nav.docs">Documentação</a></li>
-                        <li><a href="#contributing" data-i18n="nav.contributing">Contribuir</a></li>
-                        <li><a href="https://github.com/lucasbt/initora" target="_blank">GitHub</a></li>
+                        <li><a href="#install" data-i18n="nav.install">Install</a></li>
+                        <li><a href="#modules" data-i18n="nav.modules">Modules</a></li>
+                        <li><a href="#apps" data-i18n="nav.apps">Apps</a></li>
+                        <li><a href="#cli" data-i18n="nav.cli">CLI</a></li>
+                        <li><a href="#config" data-i18n="nav.config">Config</a></li>
+                        <li><a href="#contributing" data-i18n="nav.contributing">Contributing</a></li>
+                        <li><a href="https://github.com/lucasbt/initora" target="_blank" rel="noopener">GitHub</a></li>
                     </ul>
                     <div class="lang-switch" role="group" aria-label="Language selector">
                         <button class="lang-btn" data-lang="en" onclick="setLanguage('en')" type="button">EN</button>
@@ -259,211 +520,557 @@
     </header>
 
     <main>
-        <!-- Hero Section -->
         <section class="hero">
             <div class="container">
                 <div class="hero-content">
                     <h2 data-i18n="hero.title">Automated Fedora Workstation Bootstrap for Developers</h2>
-                    <p data-i18n="hero.subtitle">Transforme uma instalação fresca do Fedora Workstation em um ambiente de desenvolvimento profissional, modular, otimizado e pronto para IA.</p>
+                    <p data-i18n="hero.subtitle">Turn a fresh Fedora Workstation install into a modular, tuned, AI-ready development environment.</p>
                     <div class="hero-buttons">
-                        <a href="#install" class="btn btn-primary" data-i18n="hero.btn.install">Instalar Agora</a>
-                        <a href="https://github.com/lucasbt/initora" target="_blank" class="btn btn-secondary" data-i18n="hero.btn.github">Ver no GitHub</a>
+                        <a href="#install" class="btn btn-primary" data-i18n="hero.btn.install">Install Now</a>
+                        <a href="https://github.com/lucasbt/initora" target="_blank" rel="noopener" class="btn btn-secondary" data-i18n="hero.btn.github">View on GitHub</a>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Features Section -->
-        <section id="features" class="features">
+        <section id="features" class="features alt">
             <div class="container">
-                <h3 data-i18n="features.title">✨ Principais Características</h3>
+                <h3 data-i18n="features.title">✨ Key Features</h3>
                 <div class="features-grid">
                     <div class="feature-card">
                         <div class="feature-icon">🎯</div>
-                        <h4 data-i18n="features.f1.title">Arquitetura Modular</h4>
-                        <p data-i18n="features.f1.desc">5 módulos independentes para controle granular. Execute específicos ou tudo de uma vez.</p>
-                    </div>
-                    <div class="feature-card">
-                        <div class="feature-icon">🚀</div>
-                        <h4 data-i18n="features.f2.title">Performance-First</h4>
-                        <p data-i18n="features.f2.desc">Parallelização DNF, otimização I/O NVMe/SATA e endurecimento do kernel.</p>
+                        <h4 data-i18n="features.f1.title">Modular and Re-runnable</h4>
+                        <p data-i18n="features.f1.desc">Five modules you can run one by one or all at once. Each skips what is already in place.</p>
                     </div>
                     <div class="feature-card">
                         <div class="feature-icon">💻</div>
-                        <h4 data-i18n="features.f3.title">Polyglot Toolchain</h4>
-                        <p data-i18n="features.f3.desc">Java, Node.js, Rust, Golang e mais - tudo gerenciado automaticamente.</p>
+                        <h4 data-i18n="features.f2.title">Polyglot Toolchain</h4>
+                        <p data-i18n="features.f2.desc">A single <code>mise</code> installation manages Java, Node.js, Python, Go, Rust, Maven, and Gradle.</p>
                     </div>
                     <div class="feature-card">
                         <div class="feature-icon">🤖</div>
-                        <h4 data-i18n="features.f4.title">AI-Ready</h4>
-                        <p data-i18n="features.f4.desc">Suporte integrado para Antigravity CLI, GitHub Copilot CLI e OpenCode.</p>
-                    </div>
-                    <div class="feature-card">
-                        <div class="feature-icon">🎨</div>
-                        <h4 data-i18n="features.f5.title">Excelência Visual</h4>
-                        <p data-i18n="features.f5.desc">Dark mode GNOME, 7 Nerd Fonts com ligaduras e wallpapers curados.</p>
+                        <h4 data-i18n="features.f3.title">AI-Ready</h4>
+                        <p data-i18n="features.f3.desc">Claude Code CLI, OpenCode CLI and Desktop, and Antigravity CLI, IDE, and Desktop.</p>
                     </div>
                     <div class="feature-card">
                         <div class="feature-icon">📦</div>
-                        <h4 data-i18n="features.f6.title">Ecossistema Completo</h4>
-                        <p data-i18n="features.f6.desc">VSCode, IntelliJ, Podman, kubectl, Obsidian, Bitwarden e muito mais.</p>
+                        <h4 data-i18n="features.f4.title">Containers, Cloud and Mobile</h4>
+                        <p data-i18n="features.f4.desc">Rootless Podman, Podman Desktop, kubectl, AWS CLI, KVM, Android Studio, and Flutter.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🖥️</div>
+                        <h4 data-i18n="features.f5.title">Hybrid Graphics</h4>
+                        <p data-i18n="features.f5.desc">Detects Intel, AMD, and NVIDIA GPUs and installs the matching video acceleration drivers.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🚀</div>
+                        <h4 data-i18n="features.f6.title">Focused Tuning</h4>
+                        <p data-i18n="features.f6.desc">Parallel DNF downloads, kernel <code>sysctl</code> values for development, and a bounded journal.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🎨</div>
+                        <h4 data-i18n="features.f7.title">Desktop Polish</h4>
+                        <p data-i18n="features.f7.desc">GNOME dark mode, fixed workspaces, a configured Ptyxis terminal, and developer fonts.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">⌨️</div>
+                        <h4 data-i18n="features.f8.title">Friendly CLI</h4>
+                        <p data-i18n="features.f8.desc">Interactive menu, Bash tab-completion, health check, per-run logs, and a GNOME menu entry.</p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Installation Section -->
+        <section id="requirements" class="requirements">
+            <div class="container">
+                <h3 data-i18n="requirements.title">🧰 Requirements</h3>
+                <div class="docs-grid">
+                    <div class="doc-card">
+                        <h4 data-i18n="requirements.system.title">System</h4>
+                        <ul>
+                            <li data-i18n="requirements.system.i1">Fedora Workstation 40 or newer (developed against Fedora 44)</li>
+                            <li data-i18n="requirements.system.i2"><code>x86_64</code> only</li>
+                            <li data-i18n="requirements.system.i3">At least 16 GiB of RAM and an NVMe SSD</li>
+                            <li data-i18n="requirements.system.i4">A regular user with <code>sudo</code> access (do not run as root)</li>
+                        </ul>
+                    </div>
+                    <div class="doc-card">
+                        <h4 data-i18n="requirements.gpu.title">Graphics</h4>
+                        <ul>
+                            <li data-i18n="requirements.gpu.i1"><strong>Intel</strong> Gen12+ (11th gen or newer): <code>intel-media-driver</code>. Older GPUs work without hardware video acceleration.</li>
+                            <li data-i18n="requirements.gpu.i2"><strong>AMD</strong> RDNA 1+ (RX 5000 or newer): Mesa VA-API drivers from RPM Fusion</li>
+                            <li data-i18n="requirements.gpu.i3"><strong>NVIDIA</strong> Turing+ (RTX 20 or newer): <code>akmod-nvidia</code>, CUDA libraries, and VA-API</li>
+                            <li data-i18n="requirements.gpu.i4">With Secure Boot enabled, enroll the akmods key (<code>sudo mokutil --import /etc/pki/akmods/certs/public_key.der</code>) and reboot</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <section id="install" class="installation">
             <div class="container">
                 <h3 data-i18n="install.title">⚡️ Quick Start</h3>
-
                 <div class="install-tabs">
                     <div class="tab-buttons">
-                        <button class="tab-btn active" onclick="switchTab(this, 'tab-quick')" type="button" data-i18n="install.tab.quick">Instalação em Uma Linha</button>
-                        <button class="tab-btn" onclick="switchTab(this, 'tab-manual')" type="button" data-i18n="install.tab.manual">Instalação Manual</button>
+                        <button class="tab-btn active" onclick="switchTab(this, &#39;tab-quick&#39;)" type="button" data-i18n="install.tab.quick">One-Line Install</button>
+                        <button class="tab-btn" onclick="switchTab(this, &#39;tab-manual&#39;)" type="button" data-i18n="install.tab.manual">Manual Install</button>
                     </div>
 
                     <div class="tab-panel active" id="tab-quick">
-                        <p data-i18n="install.quick.desc">A forma mais fácil de provisionar seu sistema:</p>
+                        <p data-i18n="install.quick.desc">The easiest way to provision your system:</p>
                         <div class="code-block">
-<pre><code>curl -fsSL https://raw.githubusercontent.com/lucasbt/initora/main/bootstrap.sh | bash</code></pre>
-                            <button class="copy-btn" onclick="copyCode(this)" type="button" data-i18n="common.copy">Copiar</button>
+                        <pre><code>curl -fsSL https://raw.githubusercontent.com/lucasbt/initora/main/bootstrap.sh | bash</code></pre>
+                        <button class="copy-btn" onclick="copyCode(this)" type="button" data-i18n="common.copy">Copy</button>
                         </div>
                     </div>
 
                     <div class="tab-panel" id="tab-manual">
-                        <p data-i18n="install.manual.desc">Se preferir inspecionar o código antes de executar:</p>
+                        <p data-i18n="install.manual.desc">If you prefer to inspect the code before running it:</p>
                         <div class="code-block">
-<pre><code>git clone https://github.com/lucasbt/initora ~/.local/share/initora
+                        <pre><code>git clone https://github.com/lucasbt/initora ~/.local/share/initora
 cd ~/.local/share/initora
 bash bootstrap.sh</code></pre>
-                            <button class="copy-btn" onclick="copyCode(this)" type="button" data-i18n="common.copy">Copiar</button>
+                        <button class="copy-btn" onclick="copyCode(this)" type="button" data-i18n="common.copy">Copy</button>
+                        </div>
+                    </div>
+                </div>
+                <p class="section-note" data-i18n="install.note">The bootstrap asks before installing missing dependencies (<code>git</code>, <code>curl</code>, <code>gum</code>, <code>bash-completion</code>). It only installs initora: modules run when you ask for them.</p>
+                <div class="doc-card steps-card">
+                    <h4 data-i18n="install.steps.title">First steps</h4>
+                    <div class="contributing-steps">
+                        <div class="contributing-step">
+                            <span class="step-number">1</span>
+                            <p><code>initora doctor</code> <span data-i18n="install.step1">Check that the installation is healthy.</span></p>
+                        </div>
+                        <div class="contributing-step">
+                            <span class="step-number">2</span>
+                            <p><code>initora config</code> <span data-i18n="install.step2">Choose what gets installed.</span></p>
+                        </div>
+                        <div class="contributing-step">
+                            <span class="step-number">3</span>
+                            <p><code>initora list</code> <span data-i18n="install.step3">See the available modules.</span></p>
+                        </div>
+                        <div class="contributing-step">
+                            <span class="step-number">4</span>
+                            <p><code>initora -ia</code> <span data-i18n="install.step4">Run the full setup, or one module with <code>initora install dev-tools</code>.</span></p>
+                        </div>
+                        <div class="contributing-step">
+                            <span class="step-number">5</span>
+                            <p><code>initora log</code> <span data-i18n="install.step5">Review what happened.</span></p>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Modules Section -->
-        <section id="modules" class="modules">
+        <section id="modules" class="modules alt">
             <div class="container">
-                <h3 data-i18n="modules.title">🔧 Módulos Disponíveis</h3>
+                <h3 data-i18n="modules.title">🔧 Modules</h3>
+                <p class="section-intro" data-i18n="modules.intro">Select a module to see what it does.</p>
                 <div class="modules-list">
-                    <div class="module-item">
-                        <h4 data-i18n="modules.m1.title">System Base</h4>
-                        <p data-i18n="modules.m1.desc">Setup core, DNF parallelization, RPM Fusion, codecs multimídia.</p>
-                    </div>
-                    <div class="module-item">
-                        <h4 data-i18n="modules.m2.title">Packages</h4>
-                        <p data-i18n="modules.m2.desc">Aplicativos nativos e em sandbox - Chrome, Obsidian, Bitwarden, VSCode.</p>
-                    </div>
-                    <div class="module-item">
-                        <h4 data-i18n="modules.m3.title">Dev Tools</h4>
-                        <p data-i18n="modules.m3.desc">Runtimes, IDEs, containers - Java, Node.js, Rust, Golang, Podman, kubectl.</p>
-                    </div>
-                    <div class="module-item">
-                        <h4 data-i18n="modules.m4.title">Desktop</h4>
-                        <p data-i18n="modules.m4.desc">Customização GNOME, Nerd Fonts, Ptyxis terminal personalizado.</p>
-                    </div>
-                    <div class="module-item">
-                        <h4 data-i18n="modules.m5.title">Optimizations</h4>
-                        <p data-i18n="modules.m5.desc">Tuning de kernel, scheduler I/O, SSD TRIM, gerenciamento de journal.</p>
-                    </div>
+                    <details class="module-item">
+                        <summary>
+                            <span class="module-id">00 · system</span>
+                            <h4 data-i18n="modules.m00.title">System Base</h4>
+                            <p data-i18n="modules.m00.desc">DNF, repositories, drivers, multimedia, and system update.</p>
+                        </summary>
+                        <ul class="guidelines-list">
+                            <li data-i18n="modules.m00.i1">Tunes DNF: parallel downloads, <code>fastestmirror</code>, no weak dependencies</li>
+                            <li data-i18n="modules.m00.i2">Adds RPM Fusion Free and Non-Free and removes the PyCharm COPR and Steam repositories</li>
+                            <li data-i18n="modules.m00.i3">Upgrades the system, removes orphaned packages, and updates firmware with <code>fwupdmgr</code></li>
+                            <li data-i18n="modules.m00.i4">Detects the GPU and installs the matching VA-API and Vulkan stack</li>
+                            <li data-i18n="modules.m00.i5">Installs full FFmpeg, GStreamer plugins, codecs, and VLC</li>
+                            <li data-i18n="modules.m00.i6">Installs base utilities and creates the initora directories</li>
+                        </ul>
+                    </details>
+                    <details class="module-item">
+                        <summary>
+                            <span class="module-id">10 · packages</span>
+                            <h4 data-i18n="modules.m10.title">Packages</h4>
+                            <p data-i18n="modules.m10.desc">Everyday applications from RPM, Flathub, and vendors.</p>
+                        </summary>
+                        <ul class="guidelines-list">
+                            <li data-i18n="modules.m10.i1">Google Chrome, Bitwarden (desktop and CLI), and Obsidian</li>
+                            <li data-i18n="modules.m10.i2">Adds the Microsoft repository for Visual Studio Code</li>
+                            <li data-i18n="modules.m10.i3">Installs every package in <code>data/rpm-pkgs.list</code></li>
+                            <li data-i18n="modules.m10.i4">Replaces the Fedora Flatpak remote with Flathub</li>
+                            <li data-i18n="modules.m10.i5">Installs every app in <code>data/flatpak-pkgs.list</code></li>
+                        </ul>
+                    </details>
+                    <details class="module-item">
+                        <summary>
+                            <span class="module-id">20 · dev-tools</span>
+                            <h4 data-i18n="modules.m20.title">Dev Tools</h4>
+                            <p data-i18n="modules.m20.desc">Runtimes, containers, editors, mobile, and AI tools.</p>
+                        </summary>
+                        <ul class="guidelines-list">
+                            <li data-i18n="modules.m20.i1">Build dependencies, Git, Git LFS, <code>git-delta</code>, and Meld</li>
+                            <li data-i18n="modules.m20.i2"><code>mise</code> with Java and Node.js LTS, latest Python, Go, and Rust, plus Maven and Gradle</li>
+                            <li data-i18n="modules.m20.i3">Corepack with pnpm and Yarn, plus global TypeScript, Prettier, and ESLint</li>
+                            <li data-i18n="modules.m20.i4">Rootless Podman with a user socket, <code>docker</code> alias, and Podman Desktop</li>
+                            <li data-i18n="modules.m20.i5">VS Code settings and extensions, and the Zed editor</li>
+                            <li data-i18n="modules.m20.i6">kubectl, AWS CLI v2, API clients, and database and writing tools</li>
+                            <li data-i18n="modules.m20.i7">KVM/libvirt, Android Studio, and the Flutter SDK</li>
+                            <li data-i18n="modules.m20.i8">Oh My Posh prompt and the AI coding tools</li>
+                        </ul>
+                    </details>
+                    <details class="module-item">
+                        <summary>
+                            <span class="module-id">30 · desktop</span>
+                            <h4 data-i18n="modules.m30.title">Desktop</h4>
+                            <p data-i18n="modules.m30.desc">GNOME settings, terminal, search, and fonts.</p>
+                        </summary>
+                        <ul class="guidelines-list">
+                            <li data-i18n="modules.m30.i1">Dark theme, Papirus icons, Inter and JetBrains Mono fonts, and initora wallpaper</li>
+                            <li data-i18n="modules.m30.i2">Night Light, three fixed workspaces, window buttons, power, touchpad, Files, and privacy settings</li>
+                            <li data-i18n="modules.m30.i3"><code>Super+T</code> opens the terminal, <code>Super+Print</code> annotates a screenshot, <code>Super+1…4</code> switches workspaces</li>
+                            <li data-i18n="modules.m30.i4">Ptyxis profile: palette, scrollback, and login shell; asterisks while typing the <code>sudo</code> password</li>
+                            <li data-i18n="modules.m30.i5">File indexing for GNOME search, and no automatic GNOME Software update checks</li>
+                            <li data-i18n="modules.m30.i6">Hack, Meslo, Source Code Pro, Ubuntu Mono, and IBM Plex Mono Nerd Fonts, plus Microsoft core fonts</li>
+                            <li data-i18n="modules.m30.i7">Optional wallpaper collection: it asks first, and the default answer is no</li>
+                        </ul>
+                    </details>
+                    <details class="module-item">
+                        <summary>
+                            <span class="module-id">40 · optimizations</span>
+                            <h4 data-i18n="modules.m40.title">Optimizations</h4>
+                            <p data-i18n="modules.m40.desc">Small, explicit kernel and journal tuning.</p>
+                        </summary>
+                        <ul class="guidelines-list">
+                            <li data-i18n="modules.m40.i1"><code>vm.swappiness=10</code></li>
+                            <li data-i18n="modules.m40.i2">Higher <code>inotify</code> limits for editors and build tools</li>
+                            <li data-i18n="modules.m40.i3">TCP Fast Open and larger network backlogs for container workloads</li>
+                            <li data-i18n="modules.m40.i4">systemd journal limited to 1 GB and 10 files</li>
+                        </ul>
+                    </details>
                 </div>
             </div>
         </section>
 
-        <!-- Docs Section -->
-        <section id="docs" class="documentation">
+        <section id="apps" class="apps">
             <div class="container">
-                <h3 data-i18n="docs.title">✐ Documentação</h3>
-                <div class="docs-grid">
+                <h3 data-i18n="apps.title">📦 What Gets Installed</h3>
+                <div class="catalog-grid">
                     <div class="doc-card">
-                        <h4 data-i18n="docs.cli.title">Comandos CLI</h4>
-                        <ul>
-                            <li data-i18n="docs.cli.i1"><code>initora</code> - Seletor interativo de módulos</li>
-                            <li data-i18n="docs.cli.i2"><code>initora install</code> - Executar todos os 5 módulos</li>
-                            <li data-i18n="docs.cli.i3"><code>initora install -m 20</code> - Executar módulo específico</li>
-                            <li data-i18n="docs.cli.i4"><code>initora list</code> - Listar módulos disponíveis</li>
-                            <li data-i18n="docs.cli.i5"><code>initora config</code> - Editar configuração</li>
+                        <h4 data-i18n="apps.runtimes">Languages and Runtimes</h4>
+                        <ul class="catalog">
+                            <li><span>mise</span><span class="badge" data-i18n="source.script">Official installer</span></li>
+                            <li><span>Java (LTS)</span><span class="badge">mise</span></li>
+                            <li><span>Node.js (LTS)</span><span class="badge">mise</span></li>
+                            <li><span>Python</span><span class="badge">mise</span></li>
+                            <li><span>Go</span><span class="badge">mise</span></li>
+                            <li><span>Rust</span><span class="badge">mise</span></li>
+                            <li><span>Maven · Gradle</span><span class="badge">mise</span></li>
+                            <li><span>pnpm · Yarn</span><span class="badge">Corepack</span></li>
+                            <li><span>TypeScript · ts-node · Prettier · ESLint</span><span class="badge">npm</span></li>
                         </ul>
                     </div>
                     <div class="doc-card">
-                        <h4 data-i18n="docs.custom.title">Customização</h4>
-                        <ul>
-                            <li data-i18n="docs.custom.i1">Editar <code>~/.config/initora/initora.config</code></li>
-                            <li data-i18n="docs.custom.i2">Adicionar pacotes RPM em <code>data/rpm-pkgs.list</code></li>
-                            <li data-i18n="docs.custom.i3">Adicionar Flatpaks em <code>data/flatpak-pkgs.list</code></li>
-                            <li data-i18n="docs.custom.i4">Criar novos módulos em <code>modules/</code></li>
+                        <h4 data-i18n="apps.ai">AI Tools</h4>
+                        <ul class="catalog">
+                            <li><span>Claude Code CLI</span><span class="badge" data-i18n="source.script">Official installer</span></li>
+                            <li><span>OpenCode CLI</span><span class="badge" data-i18n="source.script">Official installer</span></li>
+                            <li><span>OpenCode Desktop</span><span class="badge">RPM</span></li>
+                            <li><span>Antigravity CLI</span><span class="badge" data-i18n="source.script">Official installer</span></li>
+                            <li><span>Antigravity IDE</span><span class="badge">Tarball</span></li>
+                            <li><span>Antigravity Desktop</span><span class="badge">Tarball</span></li>
+                        </ul>
+                    </div>
+                    <div class="doc-card">
+                        <h4 data-i18n="apps.containers">Containers and Cloud</h4>
+                        <ul class="catalog">
+                            <li><span>Podman · Compose · Buildah · Skopeo</span><span class="badge">RPM</span></li>
+                            <li><span>Podman Desktop</span><span class="badge">Tarball</span></li>
+                            <li><span>kubectl</span><span class="badge" data-i18n="source.binary">Official binary</span></li>
+                            <li><span>AWS CLI v2</span><span class="badge" data-i18n="source.archive">Official archive</span></li>
+                        </ul>
+                    </div>
+                    <div class="doc-card">
+                        <h4 data-i18n="apps.editors">Editors and Data</h4>
+                        <ul class="catalog">
+                            <li><span>Visual Studio Code</span><span class="badge">RPM</span></li>
+                            <li><span>Zed</span><span class="badge" data-i18n="source.script">Official installer</span></li>
+                            <li><span>Vim</span><span class="badge">RPM</span></li>
+                            <li><span>DBeaver Community</span><span class="badge">RPM</span></li>
+                            <li><span>Bruno · Insomnia</span><span class="badge">RPM</span></li>
+                            <li><span>draw.io</span><span class="badge">RPM</span></li>
+                            <li><span>Typora</span><span class="badge">Tarball</span></li>
+                        </ul>
+                    </div>
+                    <div class="doc-card">
+                        <h4 data-i18n="apps.mobile">Mobile and Virtualization</h4>
+                        <ul class="catalog">
+                            <li><span>Android Studio</span><span class="badge" data-i18n="source.archive">Official archive</span></li>
+                            <li><span>Flutter SDK (stable)</span><span class="badge" data-i18n="source.git">Git clone</span></li>
+                            <li><span>KVM · libvirt · virt-manager</span><span class="badge">RPM</span></li>
+                            <li><span>GNOME Boxes · Bottles</span><span class="badge">RPM</span></li>
+                        </ul>
+                    </div>
+                    <div class="doc-card">
+                        <h4 data-i18n="apps.apps">Applications</h4>
+                        <ul class="catalog">
+                            <li><span>Google Chrome · Firefox</span><span class="badge">RPM</span></li>
+                            <li><span>Obsidian</span><span class="badge">AppImage</span></li>
+                            <li><span>Bitwarden</span><span class="badge">AppImage</span></li>
+                            <li><span>Bitwarden CLI</span><span class="badge" data-i18n="source.archive">Official archive</span></li>
+                            <li><span>Foliate · Cozy · Fragments</span><span class="badge">RPM</span></li>
+                            <li><span>LocalSend · Gradia · Amberol</span><span class="badge">Flatpak</span></li>
+                            <li><span>Apostrophe · Buffer · Parabolic</span><span class="badge">Flatpak</span></li>
+                            <li><span>Extension Manager · Gear Lever</span><span class="badge">Flatpak</span></li>
+                            <li><span>Flatseal · GNOME Tweaks · dconf Editor</span><span class="badge">RPM</span></li>
+                        </ul>
+                    </div>
+                    <div class="doc-card">
+                        <h4 data-i18n="apps.terminal">Terminal Utilities</h4>
+                        <ul class="catalog">
+                            <li><span>fzf · ripgrep · fd · bat · lsd</span><span class="badge">RPM</span></li>
+                            <li><span>htop · btop · ncdu · duf</span><span class="badge">RPM</span></li>
+                            <li><span>jq · yq · HTTPie · tldr</span><span class="badge">RPM</span></li>
+                            <li><span>tmux · stow · fastfetch</span><span class="badge">RPM</span></li>
+                            <li><span>nmap · iperf3 · traceroute</span><span class="badge">RPM</span></li>
+                            <li><span>Oh My Posh</span><span class="badge">RPM</span></li>
+                        </ul>
+                    </div>
+                    <div class="doc-card">
+                        <h4 data-i18n="apps.fonts">Fonts and Icons</h4>
+                        <ul class="catalog">
+                            <li><span>JetBrains Mono · Fira Code · Cascadia Code</span><span class="badge">RPM</span></li>
+                            <li><span>Inter · Roboto · Noto · IBM Plex · Lato</span><span class="badge">RPM</span></li>
+                            <li><span>Nerd Fonts</span><span class="badge" data-i18n="source.download">Download</span></li>
+                            <li><span>Microsoft core fonts</span><span class="badge">RPM</span></li>
+                            <li><span>Papirus</span><span class="badge">RPM</span></li>
+                        </ul>
+                    </div>
+                </div>
+                <p class="section-note" data-i18n="apps.note">Highlights only. The full RPM and Flatpak lists are in <a href="https://github.com/lucasbt/initora/tree/main/data" target="_blank" rel="noopener">data/</a>.</p>
+            </div>
+        </section>
+
+        <section id="cli" class="cli alt">
+            <div class="container">
+                <h3 data-i18n="cli.title">💻 Command Line</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th data-i18n="cli.head.cmd">Command</th>
+                                <th data-i18n="cli.head.desc">What it does</th>
+                                <th data-i18n="cli.head.change">Changes?</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>initora</code></td>
+                                <td data-i18n="cli.c1">Interactive module menu</td>
+                                <td data-i18n="cli.change.after">After selection</td>
+                            </tr>
+                            <tr>
+                                <td><code>initora install [module...]</code></td>
+                                <td data-i18n="cli.c2">Run the chosen modules; without arguments, asks before running all</td>
+                                <td data-i18n="cli.change.yes">Yes</td>
+                            </tr>
+                            <tr>
+                                <td><code>initora -ia</code></td>
+                                <td data-i18n="cli.c3">Full setup without questions about which modules (<code>install --all</code>)</td>
+                                <td data-i18n="cli.change.yes">Yes</td>
+                            </tr>
+                            <tr>
+                                <td><code>initora list</code></td>
+                                <td data-i18n="cli.c4">List the modules</td>
+                                <td data-i18n="cli.change.no">No</td>
+                            </tr>
+                            <tr>
+                                <td><code>initora doctor</code></td>
+                                <td data-i18n="cli.c5">Check the local installation</td>
+                                <td data-i18n="cli.change.no">No</td>
+                            </tr>
+                            <tr>
+                                <td><code>initora update</code></td>
+                                <td data-i18n="cli.c6">Self-update and apply migrations</td>
+                                <td data-i18n="cli.change.yes">Yes</td>
+                            </tr>
+                            <tr>
+                                <td><code>initora migrate</code></td>
+                                <td data-i18n="cli.c7">Apply pending migrations only</td>
+                                <td data-i18n="cli.change.needed">If needed</td>
+                            </tr>
+                            <tr>
+                                <td><code>initora config</code></td>
+                                <td data-i18n="cli.c8">Edit your configuration</td>
+                                <td data-i18n="cli.change.config">Config file only</td>
+                            </tr>
+                            <tr>
+                                <td><code>initora log [N]</code></td>
+                                <td data-i18n="cli.c9">View execution logs (<code>--list</code>, <code>--follow</code>)</td>
+                                <td data-i18n="cli.change.no">No</td>
+                            </tr>
+                            <tr>
+                                <td><code>initora uninstall</code></td>
+                                <td data-i18n="cli.c10">Remove initora</td>
+                                <td data-i18n="cli.change.yes">Yes</td>
+                            </tr>
+                            <tr>
+                                <td><code>initora help [command]</code></td>
+                                <td data-i18n="cli.c11">Show help</td>
+                                <td data-i18n="cli.change.no">No</td>
+                            </tr>
+                            <tr>
+                                <td><code>initora version</code></td>
+                                <td data-i18n="cli.c12">Show the version</td>
+                                <td data-i18n="cli.change.no">No</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="code-block">
+                <pre><code>initora install 20                 # one module, by number
+initora install system desktop     # two modules, by name
+initora install -m 20 -m 40        # the same idea with flags</code></pre>
+                <button class="copy-btn" onclick="copyCode(this)" type="button" data-i18n="common.copy">Copy</button>
+                </div>
+                <ul class="guidelines-list">
+                    <li data-i18n="cli.notes.i1">Separate modules with spaces. Comma lists such as <code>20,30</code> are rejected.</li>
+                    <li data-i18n="cli.notes.i2">Modules run in numeric order, each one once. Arguments are validated before <code>sudo</code> is requested.</li>
+                    <li data-i18n="cli.notes.i3">Exit codes: <code>0</code> success, <code>1</code> failure, <code>2</code> usage error.</li>
+                    <li data-i18n="cli.notes.i4">Colors are disabled without a terminal or when <code>NO_COLOR</code> is set.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="config" class="documentation">
+            <div class="container">
+                <h3 data-i18n="config.title">⚙️ Configuration</h3>
+                <div class="docs-grid">
+                    <div class="doc-card">
+                        <h4 data-i18n="config.toggles.title">Switches (all enabled by default)</h4>
+                        <ul class="toggle-list">
+                            <li><code>INSTALL_MULTIMEDIA</code><span data-i18n="config.t1">Codecs, FFmpeg, and graphics drivers</span></li>
+                            <li><code>INSTALL_PROPRIETARY_FIRMWARE</code><span data-i18n="config.t2">Firmware updates</span></li>
+                            <li><code>INSTALL_NVIDIA_DRIVER</code><span data-i18n="config.t3">NVIDIA driver</span></li>
+                            <li><code>ENABLE_FLATHUB</code><span data-i18n="config.t4">Flathub and the Flatpak list</span></li>
+                            <li><code>INSTALL_MISE</code><span data-i18n="config.t5">mise and all runtimes</span></li>
+                            <li><code>INSTALL_PODMAN_DESKTOP</code><span data-i18n="config.t6">Podman Desktop</span></li>
+                            <li><code>PODMAN_DOCKER_ALIAS</code><span data-i18n="config.t7"><code>docker=podman</code> alias</span></li>
+                            <li><code>INSTALL_VSCODE_EXTENSIONS</code><span data-i18n="config.t8">VS Code extensions</span></li>
+                            <li><code>INSTALL_KVM</code><span data-i18n="config.t9">KVM and virt-manager</span></li>
+                            <li><code>INSTALL_ANDROID_STUDIO</code><span data-i18n="config.t10">Android Studio</span></li>
+                            <li><code>INSTALL_FLUTTER</code><span data-i18n="config.t11">Flutter SDK</span></li>
+                            <li><code>INSTALL_OH_MY_POSH</code><span data-i18n="config.t12">Oh My Posh prompt</span></li>
+                            <li><code>INSTALL_CLAUDE_CODE</code><span data-i18n="config.t13">Claude Code</span></li>
+                            <li><code>INSTALL_OPENCODE_DESKTOP</code><span data-i18n="config.t14">OpenCode Desktop</span></li>
+                            <li><code>INSTALL_ANTIGRAVITY_APPS</code><span data-i18n="config.t15">Antigravity IDE and Desktop</span></li>
+                            <li><code>INSTALL_WALLPAPERS</code><span data-i18n="config.t16">Offer the wallpaper collection</span></li>
+                            <li><code>LOCALSEARCH_ENABLE_FILES</code><span data-i18n="config.t17">File indexing for search</span></li>
+                        </ul>
+                    </div>
+                    <div class="doc-card">
+                        <h4 data-i18n="config.custom.title">Customization</h4>
+                        <ul class="guidelines-list">
+                            <li data-i18n="config.custom.i1">Edit <code>~/.config/initora/initora.config</code> with <code>initora config</code>. Updates never overwrite it.</li>
+                            <li data-i18n="config.custom.i2">Pin versions, for example <code>MISE_NODE_VERSION=22</code></li>
+                            <li data-i18n="config.custom.i3">Add RPM packages in <code>data/rpm-pkgs.list</code></li>
+                            <li data-i18n="config.custom.i4">Add Flatpaks (<code>remote app_id</code>) in <code>data/flatpak-pkgs.list</code></li>
+                            <li data-i18n="config.custom.i5">Add GNOME settings in <code>data/gnome-settings.list</code> and VS Code extensions in <code>data/vscode-extensions.list</code></li>
+                            <li data-i18n="config.custom.i6">Create new modules as <code>modules/NN-name.sh</code></li>
+                            <li data-i18n="config.custom.i7">Changes to files inside the installation directory are discarded by <code>initora update</code> (it asks first). Keep lasting changes in a fork.</li>
                         </ul>
                     </div>
                 </div>
                 <div class="docs-link">
-                    <a href="https://github.com/lucasbt/initora/blob/main/README.md" target="_blank" class="btn btn-primary" data-i18n="docs.btn">Documentação Completa</a>
+                    <a href="https://github.com/lucasbt/initora/blob/main/README.md" target="_blank" rel="noopener" class="btn btn-primary" data-i18n="config.btn">Full Documentation</a>
                 </div>
             </div>
         </section>
 
-        <!-- Contributing Section -->
-        <section id="contributing" class="contributing">
+        <section id="safety" class="safety alt">
             <div class="container">
-                <h3 data-i18n="contributing.title">💪🏼 Contribua com o Projeto</h3>
-                <p class="contributing-intro" data-i18n="contributing.desc">Contribuições são o que fazem a comunidade open-source um lugar incrível para aprender, inspirar e criar. Toda ajuda é bem-vinda!</p>
+                <h3 data-i18n="safety.title">🔐 Safety and Behavior</h3>
                 <div class="docs-grid">
                     <div class="doc-card">
-                        <h4 data-i18n="contributing.steps.title">Como contribuir</h4>
+                        <h4 data-i18n="safety.protects.title">How it protects your system</h4>
+                        <ul class="guidelines-list">
+                            <li data-i18n="safety.protects.i1">Modules are safe to re-run and skip what is already installed</li>
+                            <li data-i18n="safety.protects.i2">Your initora config is never overwritten; VS Code <code>settings.json</code> is created only when missing</li>
+                            <li data-i18n="safety.protects.i3"><code>dnf.conf</code> is backed up before changes</li>
+                            <li data-i18n="safety.protects.i4">Authentication happens in the terminal, and system services are not disabled</li>
+                            <li data-i18n="safety.protects.i5">Every install, update, and migration run has its own log; the last 10 are kept</li>
+                            <li data-i18n="safety.protects.i6">Migrations clean up leftovers of older versions and change nothing when there is nothing to fix</li>
+                        </ul>
+                    </div>
+                    <div class="doc-card">
+                        <h4 data-i18n="safety.know.title">Know before you run</h4>
+                        <ul class="guidelines-list">
+                            <li data-i18n="safety.know.i1">DNF is configured with <code>gpgcheck=False</code>, the global default, because some third-party repositories require it. Repositories that do not enable the check themselves, and downloaded RPMs, are not signature-verified.</li>
+                            <li data-i18n="safety.know.i2">Several tools come from vendor scripts and downloads fetched over HTTPS</li>
+                            <li data-i18n="safety.know.i3">Re-running modules reapplies DNF, kernel, and GNOME settings from your config</li>
+                            <li data-i18n="safety.know.i4">Some steps need a reboot: NVIDIA driver, new virtualization groups, and runtimes in graphical apps</li>
+                            <li data-i18n="safety.know.i5">The Android SDK is finished by hand: run <code>studio</code>, add the Command-line Tools, then <code>flutter doctor --android-licenses</code></li>
+                            <li data-i18n="safety.know.i6"><code>initora uninstall</code> removes initora, not the installed packages or system changes</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contributing" class="contributing">
+            <div class="container">
+                <h3 data-i18n="contributing.title">💪🏼 Contribute</h3>
+                <p class="section-intro" data-i18n="contributing.intro">Contributions are what make the open-source community an amazing place to learn, inspire, and create. All help is welcome!</p>
+                <div class="docs-grid">
+                    <div class="doc-card">
+                        <h4 data-i18n="contributing.steps.title">How to contribute</h4>
                         <div class="contributing-steps">
                             <div class="contributing-step">
                                 <span class="step-number">1</span>
-                                <p data-i18n="contributing.step1">Faça um <strong>Fork</strong> do projeto.</p>
+                                <p data-i18n="contributing.step1"><strong>Fork</strong> the project.</p>
                             </div>
                             <div class="contributing-step">
                                 <span class="step-number">2</span>
-                                <p data-i18n="contributing.step2">Crie sua <strong>Feature Branch</strong> (<code>git checkout -b feature/MinhaFeature</code>).</p>
+                                <p data-i18n="contributing.step2">Create a branch from an up-to-date <code>main</code> (<code>git checkout -b feature/amazing-feature</code>).</p>
                             </div>
                             <div class="contributing-step">
                                 <span class="step-number">3</span>
-                                <p data-i18n="contributing.step3">Faça o <strong>Commit</strong> das suas alterações (<code>git commit -m 'Add some MinhaFeature'</code>).</p>
+                                <p data-i18n="contributing.step3">Commit with <strong>Conventional Commits</strong> (<code>git commit -m 'feat: add amazing feature'</code>).</p>
                             </div>
                             <div class="contributing-step">
                                 <span class="step-number">4</span>
-                                <p data-i18n="contributing.step4">Faça o <strong>Push</strong> para a Branch (<code>git push origin feature/MinhaFeature</code>).</p>
+                                <p data-i18n="contributing.step4"><strong>Push</strong> the branch (<code>git push origin feature/amazing-feature</code>).</p>
                             </div>
                             <div class="contributing-step">
                                 <span class="step-number">5</span>
-                                <p data-i18n="contributing.step5">Abra um <strong>Pull Request</strong>.</p>
+                                <p data-i18n="contributing.step5">Open a <strong>Pull Request</strong> into <code>main</code>.</p>
                             </div>
                         </div>
                     </div>
                     <div class="doc-card">
-                        <h4 data-i18n="contributing.guidelines.title">Diretrizes</h4>
+                        <h4 data-i18n="contributing.guidelines.title">Guidelines</h4>
                         <ul class="guidelines-list">
-                            <li data-i18n="contributing.guidelines.i1">Convenções de nomenclatura de branches (ex: <code>feature/</code>, <code>fix/</code>, <code>release/</code>)</li>
-                            <li data-i18n="contributing.guidelines.i2">Versionamento automatizado e fluxo de releases</li>
-                            <li data-i18n="contributing.guidelines.i3">Processo de Pull Request</li>
+                            <li data-i18n="contributing.guidelines.i1">The branch prefix sets the version bump: <code>major/</code>, <code>feature/</code>, <code>fix/</code>, <code>chore/</code></li>
+                            <li data-i18n="contributing.guidelines.i2"><code>docs/</code> branches do not bump the version or create a release</li>
+                            <li data-i18n="contributing.guidelines.i3">Every change reaches <code>main</code> through a pull request with passing CI</li>
+                            <li data-i18n="contributing.guidelines.i4">Versioning and releases are automated</li>
                         </ul>
                     </div>
                 </div>
                 <div class="docs-link">
-                    <a href="https://github.com/lucasbt/initora/blob/main/CONTRIBUTING.md" target="_blank" class="btn btn-primary" data-i18n="contributing.btn">Ver o Manifesto de Contribuição</a>
+                    <a href="https://github.com/lucasbt/initora/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" class="btn btn-primary" data-i18n="contributing.btn">Read the Contributing Guide</a>
                 </div>
             </div>
         </section>
 
-        <!-- CTA Section -->
         <section class="cta">
             <div class="container">
-                <h3 data-i18n="cta.title">Pronto para transformar seu Fedora?</h3>
-                <p data-i18n="cta.desc">Comece com um clique e tenha um ambiente de desenvolvimento completo em minutos.</p>
-                <a href="#install" class="btn btn-primary" data-i18n="cta.btn">Instalar Agora</a>
+                <h3 data-i18n="cta.title">Ready to transform your Fedora?</h3>
+                <p data-i18n="cta.desc">One command installs initora; you choose which modules run.</p>
+                <a href="#install" class="btn btn-primary" data-i18n="cta.btn">Install Now</a>
             </div>
         </section>
     </main>
 
     <footer>
         <div class="container">
-            <p>&copy; 2026 Initora. <span data-i18n="footer.maintained">Mantido por</span> <a href="https://github.com/lucasbt" target="_blank">Lucas Bittencourt</a></p>
-            <p><span data-i18n="footer.license">Licença MIT</span> • <a href="https://github.com/lucasbt/initora" target="_blank">GitHub</a></p>
+            <p>&copy; 2026 Initora. <span data-i18n="footer.maintained">Maintained by</span> <a href="https://github.com/lucasbt" target="_blank" rel="noopener">Lucas Bittencourt</a></p>
+            <p><span data-i18n="footer.license">MIT License</span> • <a href="https://github.com/lucasbt/initora/releases" target="_blank" rel="noopener" data-i18n="footer.releases">Releases</a> • <a href="https://github.com/lucasbt/initora" target="_blank" rel="noopener">GitHub</a></p>
         </div>
     </footer>
 </body>

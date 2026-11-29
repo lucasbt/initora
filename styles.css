@@ -82,7 +82,7 @@ header {
 .nav-links {
     display: flex;
     list-style: none;
-    gap: 2rem;
+    gap: 1.25rem;
     margin-right: auto;
 }
 
@@ -138,6 +138,17 @@ main {
 
 section {
     padding: 4rem 0;
+    scroll-margin-top: 4.5rem;
+}
+
+section.alt {
+    background-color: var(--bg-secondary);
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+}
+
+section.alt .doc-card {
+    background-color: rgba(124, 58, 237, 0.05);
 }
 
 section h3 {
@@ -224,15 +235,9 @@ section h3 {
 }
 
 /* Features Section */
-.features {
-    background-color: var(--bg-secondary);
-    border-top: 1px solid var(--border-color);
-    border-bottom: 1px solid var(--border-color);
-}
-
 .features-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 2rem;
 }
 
@@ -395,16 +400,12 @@ code {
 }
 
 /* Modules Section */
-.modules {
-    background-color: var(--bg-secondary);
-    border-top: 1px solid var(--border-color);
-    border-bottom: 1px solid var(--border-color);
-}
 
 .modules-list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
     gap: 1.5rem;
+    align-items: start;
 }
 
 .module-item {
@@ -431,7 +432,7 @@ code {
 
 .docs-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(350px, 100%), 1fr));
     gap: 2rem;
     margin-bottom: 2rem;
 }
@@ -513,7 +514,7 @@ footer a:hover {
     border-top: 1px solid var(--border-color);
 }
 
-.contributing-intro {
+.section-intro {
     text-align: center;
     color: var(--text-secondary);
     max-width: 700px;
@@ -549,6 +550,7 @@ footer a:hover {
 }
 
 .contributing-step p {
+    min-width: 0;
     color: var(--text-secondary);
     font-size: 0.95rem;
     line-height: 1.6;
@@ -565,7 +567,7 @@ footer a:hover {
     padding: 0.15rem 0.4rem;
     border-radius: 0.3rem;
     font-size: 0.82rem;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
 }
 
 .guidelines-list {
@@ -602,6 +604,187 @@ footer a:hover {
     font-size: 0.82rem;
 }
 
+/* Notes below a block */
+.section-note {
+    max-width: 900px;
+    margin: 1.5rem auto 0;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+
+.section-note a {
+    color: var(--primary-light);
+}
+
+.steps-card {
+    max-width: 900px;
+    margin: 2rem auto 0;
+}
+
+/* Expandable modules */
+.module-item summary {
+    cursor: pointer;
+    list-style: none;
+    position: relative;
+    padding-right: 2rem;
+}
+
+.module-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.module-item summary::after {
+    content: '+';
+    position: absolute;
+    top: 0;
+    right: 0;
+    font-size: 1.4rem;
+    color: var(--primary-light);
+}
+
+.module-item[open] summary::after {
+    content: '−';
+}
+
+.module-item[open] summary {
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.module-item:hover {
+    border-color: var(--primary-color);
+}
+
+.module-id {
+    display: block;
+    font-family: 'Fira Code', 'Courier New', monospace;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.25rem;
+}
+
+.guidelines-list code,
+.module-item code {
+    overflow-wrap: anywhere;
+}
+
+/* Apps catalog */
+.catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 1.5rem;
+}
+
+.catalog-grid .doc-card {
+    padding: 1.5rem;
+}
+
+.doc-card .catalog li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.doc-card .catalog li:last-child {
+    border-bottom: none;
+}
+
+.badge {
+    flex-shrink: 0;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--primary-light);
+    border: 1px solid var(--primary-dark);
+    border-radius: 999px;
+    padding: 0.1rem 0.55rem;
+    white-space: nowrap;
+}
+
+/* CLI */
+.cli .container {
+    max-width: 1000px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+th,
+td {
+    text-align: left;
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+th {
+    color: var(--primary-light);
+    background-color: var(--bg-dark);
+}
+
+td {
+    color: var(--text-secondary);
+}
+
+td:first-child {
+    white-space: nowrap;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.cli .code-block {
+    margin-bottom: 1.5rem;
+}
+
+.cli .code-block pre {
+    white-space: pre;
+    overflow-x: auto;
+    padding-top: 3rem;
+}
+
+/* Configuration */
+#config .docs-grid {
+    grid-template-columns: 1fr;
+}
+
+.doc-card .toggle-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+    column-gap: 1.5rem;
+}
+
+.doc-card .toggle-list li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.9rem;
+}
+
+.toggle-list code {
+    align-self: flex-start;
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+}
+
+.docs-grid > * {
+    min-width: 0;
+}
+
 #contributing .docs-grid {
     align-items: stretch;
 }
@@ -612,18 +795,53 @@ footer a:hover {
 }
 
 /* Responsive Design */
-@media (max-width: 768px) {
+@media (max-width: 1100px) {
     .nav-content {
         flex-wrap: wrap;
+        justify-content: space-between;
     }
 
     .nav-links {
-        gap: 1rem;
-        font-size: 0.85rem;
-        margin-right: 0;
         order: 3;
         width: 100%;
-        justify-content: center;
+        margin-right: 0;
+        overflow-x: auto;
+        white-space: nowrap;
+        justify-content: safe center;
+        font-size: 0.85rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .nav-links {
+        gap: 1rem;
+    }
+
+    section {
+        scroll-margin-top: 6.5rem;
+    }
+
+    .doc-card {
+        padding: 1.25rem;
+    }
+
+    table {
+        font-size: 0.78rem;
+    }
+
+    td code {
+        font-size: 0.75rem;
+        overflow-wrap: anywhere;
+    }
+
+    th,
+    td {
+        padding: 0.5rem 0.4rem;
+    }
+
+    td:first-child {
+        white-space: normal;
+        width: 36%;
     }
 
     .hero-content h2 {
