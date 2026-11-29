@@ -201,6 +201,7 @@
                 "config.t15": "Antigravity IDE and Desktop",
                 "config.t16": "Offer the wallpaper collection",
                 "config.t17": "File indexing for search",
+                "config.t18": "Microsoft core fonts",
                 "config.toggles.title": "Switches (all enabled by default)",
                 "config.custom.i1": "Edit <code>~/.config/initora/initora.config</code> with <code>initora config</code>. Updates never overwrite it.",
                 "config.custom.i2": "Pin versions, for example <code>MISE_NODE_VERSION=22</code>",
@@ -218,12 +219,11 @@
                 "safety.protects.i4": "Authentication happens in the terminal, and system services are not disabled",
                 "safety.protects.i5": "Every install, update, and migration run has its own log; the last 10 are kept",
                 "safety.protects.i6": "Migrations clean up leftovers of older versions and change nothing when there is nothing to fix",
-                "safety.know.i1": "DNF is configured with <code>gpgcheck=False</code>, the global default, because some third-party repositories require it. Repositories that do not enable the check themselves, and downloaded RPMs, are not signature-verified.",
-                "safety.know.i2": "Several tools come from vendor scripts and downloads fetched over HTTPS",
-                "safety.know.i3": "Re-running modules reapplies DNF, kernel, and GNOME settings from your config",
-                "safety.know.i4": "Some steps need a reboot: NVIDIA driver, new virtualization groups, and runtimes in graphical apps",
-                "safety.know.i5": "The Android SDK is finished by hand: run <code>studio</code>, add the Command-line Tools, then <code>flutter doctor --android-licenses</code>",
-                "safety.know.i6": "<code>initora uninstall</code> removes initora, not the installed packages or system changes",
+                "safety.know.i1": "Several tools come from vendor scripts and downloads fetched over HTTPS",
+                "safety.know.i2": "Re-running modules reapplies DNF, kernel, and GNOME settings from your config",
+                "safety.know.i3": "Some steps need a reboot: NVIDIA driver, new virtualization groups, and runtimes in graphical apps",
+                "safety.know.i4": "The Android SDK is finished by hand: run <code>studio</code>, add the Command-line Tools, then <code>flutter doctor --android-licenses</code>",
+                "safety.know.i5": "<code>initora uninstall</code> removes initora, not the installed packages or system changes",
                 "safety.protects.title": "How it protects your system",
                 "safety.know.title": "Know before you run",
                 "safety.title": "🔐 Safety and Behavior",
@@ -402,6 +402,7 @@
                 "config.t15": "Antigravity IDE e Desktop",
                 "config.t16": "Oferecer a coleção de papéis de parede",
                 "config.t17": "Indexação de arquivos para busca",
+                "config.t18": "Fontes principais da Microsoft",
                 "config.toggles.title": "Chaves (todas ativas por padrão)",
                 "config.custom.i1": "Edite <code>~/.config/initora/initora.config</code> com <code>initora config</code>. Atualizações nunca o sobrescrevem.",
                 "config.custom.i2": "Fixe versões, por exemplo <code>MISE_NODE_VERSION=22</code>",
@@ -419,12 +420,11 @@
                 "safety.protects.i4": "A autenticação acontece no terminal, e serviços do sistema não são desativados",
                 "safety.protects.i5": "Cada instalação, atualização ou migração tem seu próprio log; os 10 últimos são mantidos",
                 "safety.protects.i6": "Migrations limpam resíduos de versões antigas e não mudam nada quando não há o que corrigir",
-                "safety.know.i1": "O DNF é configurado com <code>gpgcheck=False</code>, como padrão global, porque alguns repositórios de terceiros exigem. Repositórios que não ativam a checagem por conta própria, e RPMs baixados, não têm a assinatura verificada.",
-                "safety.know.i2": "Várias ferramentas vêm de scripts e downloads de fornecedores obtidos via HTTPS",
-                "safety.know.i3": "Reexecutar os módulos reaplica as configurações de DNF, kernel e GNOME definidas na sua config",
-                "safety.know.i4": "Alguns passos exigem reiniciar: driver NVIDIA, novos grupos de virtualização e runtimes em apps gráficos",
-                "safety.know.i5": "O SDK Android é concluído manualmente: rode <code>studio</code>, adicione as Command-line Tools e depois <code>flutter doctor --android-licenses</code>",
-                "safety.know.i6": "<code>initora uninstall</code> remove o initora, não os pacotes instalados nem as mudanças no sistema",
+                "safety.know.i1": "Várias ferramentas vêm de scripts e downloads de fornecedores obtidos via HTTPS",
+                "safety.know.i2": "Reexecutar os módulos reaplica as configurações de DNF, kernel e GNOME definidas na sua config",
+                "safety.know.i3": "Alguns passos exigem reiniciar: driver NVIDIA, novos grupos de virtualização e runtimes em apps gráficos",
+                "safety.know.i4": "O SDK Android é concluído manualmente: rode <code>studio</code>, adicione as Command-line Tools e depois <code>flutter doctor --android-licenses</code>",
+                "safety.know.i5": "<code>initora uninstall</code> remove o initora, não os pacotes instalados nem as mudanças no sistema",
                 "safety.protects.title": "Como protege seu sistema",
                 "safety.know.title": "Saiba antes de executar",
                 "safety.title": "🔐 Segurança e Comportamento",
@@ -959,6 +959,7 @@ initora install -m 20 -m 40        # the same idea with flags</code></pre>
                             <li><code>INSTALL_CLAUDE_CODE</code><span data-i18n="config.t13">Claude Code</span></li>
                             <li><code>INSTALL_OPENCODE_DESKTOP</code><span data-i18n="config.t14">OpenCode Desktop</span></li>
                             <li><code>INSTALL_ANTIGRAVITY_APPS</code><span data-i18n="config.t15">Antigravity IDE and Desktop</span></li>
+                            <li><code>INSTALL_MICROSOFT_FONTS</code><span data-i18n="config.t18">Microsoft core fonts</span></li>
                             <li><code>INSTALL_WALLPAPERS</code><span data-i18n="config.t16">Offer the wallpaper collection</span></li>
                             <li><code>LOCALSEARCH_ENABLE_FILES</code><span data-i18n="config.t17">File indexing for search</span></li>
                         </ul>
@@ -1000,12 +1001,11 @@ initora install -m 20 -m 40        # the same idea with flags</code></pre>
                     <div class="doc-card">
                         <h4 data-i18n="safety.know.title">Know before you run</h4>
                         <ul class="guidelines-list">
-                            <li data-i18n="safety.know.i1">DNF is configured with <code>gpgcheck=False</code>, the global default, because some third-party repositories require it. Repositories that do not enable the check themselves, and downloaded RPMs, are not signature-verified.</li>
-                            <li data-i18n="safety.know.i2">Several tools come from vendor scripts and downloads fetched over HTTPS</li>
-                            <li data-i18n="safety.know.i3">Re-running modules reapplies DNF, kernel, and GNOME settings from your config</li>
-                            <li data-i18n="safety.know.i4">Some steps need a reboot: NVIDIA driver, new virtualization groups, and runtimes in graphical apps</li>
-                            <li data-i18n="safety.know.i5">The Android SDK is finished by hand: run <code>studio</code>, add the Command-line Tools, then <code>flutter doctor --android-licenses</code></li>
-                            <li data-i18n="safety.know.i6"><code>initora uninstall</code> removes initora, not the installed packages or system changes</li>
+                            <li data-i18n="safety.know.i1">Several tools come from vendor scripts and downloads fetched over HTTPS</li>
+                            <li data-i18n="safety.know.i2">Re-running modules reapplies DNF, kernel, and GNOME settings from your config</li>
+                            <li data-i18n="safety.know.i3">Some steps need a reboot: NVIDIA driver, new virtualization groups, and runtimes in graphical apps</li>
+                            <li data-i18n="safety.know.i4">The Android SDK is finished by hand: run <code>studio</code>, add the Command-line Tools, then <code>flutter doctor --android-licenses</code></li>
+                            <li data-i18n="safety.know.i5"><code>initora uninstall</code> removes initora, not the installed packages or system changes</li>
                         </ul>
                     </div>
                 </div>
