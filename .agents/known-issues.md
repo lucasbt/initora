@@ -150,6 +150,9 @@ Kept `fastestmirror=True` after confirming it is a valid DNF5 option.
   (kubectl, AWS CLI, some AppImages).
 - **Android licenses are manual.** Run `flutter doctor --android-licenses` after
   installing Android Studio; initora does not accept licenses non-interactively.
+- **Claude Code is CLI only.** Claude Desktop officially supports only
+  Debian-based Linux distributions, so initora does not install it. Run `claude`
+  to log in after installation.
 - **KVM groups require relogin.** Adding the user to `libvirt`/`kvm` does not
   affect existing sessions until logout/login.
 - **Dynamic vendor pages.** Android Studio and Antigravity downloads are scraped

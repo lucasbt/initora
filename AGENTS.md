@@ -22,7 +22,7 @@ utils.sh                  # Logging, DNF/Flatpak/GSettings helpers, download hel
 version                   # Version file (bumped automatically by CI)
 modules/00-system.sh      # DNF, repos, multimedia, GPU/VA-API, base packages
 modules/10-packages.sh    # RPM/Flatpak bulk installs and vendor apps
-modules/20-dev-tools.sh   # Runtimes, containers, editors, cloud and AI CLIs
+modules/20-dev-tools.sh   # Runtimes, containers, editors, cloud, AI CLIs (Antigravity, OpenCode, Claude Code)
 modules/30-desktop.sh     # GNOME settings, Ptyxis, LocalSearch, fonts, wallpapers
 modules/40-optimizations.sh # sysctl and journald limits
 data/                     # Package and GSettings lists
@@ -104,6 +104,25 @@ supported.
     Do not reintroduce SDKMAN, NVM, rustup, or manual `/usr/local/go`
     installations. Oh My Posh is the default shell prompt; do not reintroduce
     Starship.
+
+## Change workflow (mandatory)
+
+Every change, including documentation, follows this flow. Never commit directly
+to `main`.
+
+1. **Branch.** Reuse the current branch only if it is still open (not merged or
+   deleted on the remote) and the change belongs to it. Otherwise create a new
+   one from an up-to-date `origin/main`.
+2. **Name.** Use a semantic prefix accepted by `Validate Branch Name`
+   (`feature/`, `fix/`, `chore/`, `docs/`, `major/`, ...). The prefix decides
+   the version bump; see `CONTRIBUTING.md`.
+3. **Commit.** Run the safety checklist below and write Conventional Commits
+   messages (`feat:`, `fix:`, `docs:`, `chore:`).
+4. **Pull request.** Push the branch and open a PR into `main`, unless one is
+   already open for it. The PR runs CI and is the only way to promote changes to
+   `main` and trigger the release pipeline.
+
+The work is not finished until the PR exists.
 
 ## Safety checklist before committing
 

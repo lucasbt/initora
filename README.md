@@ -26,7 +26,7 @@
 - **💻 Polyglot Toolchain:** One `mise` installation manages Java and Node.js
   (latest LTS), plus Python, Go, Rust, Maven, and Gradle.
 
-- **🤖 AI-Ready:** Built-in support for Antigravity CLI/Desktop and OpenCode CLI/Desktop.
+- **🤖 AI-Ready:** Built-in support for Antigravity CLI/Desktop, OpenCode CLI/Desktop, and Claude Code CLI.
 
 - **🎨 Visual Excellence:** Dark mode GNOME, 5 Nerd Fonts with ligatures, Microsoft fonts, custom Ptyxis terminal, and curated wallpaper collection.
 
@@ -220,6 +220,7 @@ Initora is built on a series of specialized scripts located in the `modules/` di
 **AI & Developer Tools:**
 - **Antigravity CLI:** Google's AI tool (successor to Gemini CLI) with automatic installer.
 - **Antigravity IDE/Desktop:** Latest Linux x64 tarballs discovered dynamically from the official download page.
+- **Claude Code CLI:** Anthropic's coding agent, installed with the official native installer.
 - **OpenCode CLI:** AI tool for code generation and analysis.
 - **OpenCode Desktop:** Latest x86_64 RPM resolved dynamically through the official redirect.
 

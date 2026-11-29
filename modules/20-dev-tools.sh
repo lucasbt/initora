@@ -4,7 +4,7 @@
 #
 # Tasks:
 #   - Runtimes: mise for Java, Node.js, Python, Go, Rust, Maven, and Gradle.
-#   - AI Tools: Antigravity CLI/Desktop, OpenCode CLI/Desktop.
+#   - AI Tools: Antigravity CLI/Desktop, OpenCode CLI/Desktop, Claude Code CLI.
 #   - Containers: Podman configuration, Docker alias, and Podman Desktop.
 #   - Cloud/Infra: AWS CLI v2, kubectl, and REST clients (Bruno, Insomnia).
 #   - Database/Docs: DBeaver Community, Draw.io, and Typora.
@@ -189,10 +189,11 @@ _install_mise_runtimes() {
 # 4. AI CLI tools
 # =============================================================================
  
-# Agregador — ponto único de entrada para os dois instaladores
+# Agregador — ponto único de entrada para os instaladores de CLIs de IA
 _install_ai_cli_tools() {
   _install_antigravity_cli
   _install_opencode
+  _install_claude_code
 }
  
 # ── Antigravity (via curl/bash script) ────────────────────────────────────────
@@ -253,6 +254,48 @@ _install_opencode() {
   ln -sf "$binary" "$symlink"
 
   ok "OpenCode installed"
+}
+
+# ── Claude Code (instalador nativo oficial) ──────────────────────────────────
+_install_claude_code() {
+  if [[ "${INSTALL_CLAUDE_CODE:-true}" != "true" ]]; then
+    skip "Claude Code install disabled in config"
+    return
+  fi
+
+  step "Installing Claude Code"
+
+  local user="${SETUP_USER:-$USER}"
+  local user_home="${SETUP_HOME:-$HOME}"
+  local binary="${user_home}/.local/bin/claude"
+
+  if [[ -x "$binary" ]]; then
+    log_info "Checking Claude Code updates..."
+    sudo -u "$user" env HOME="$user_home" "$binary" update || \
+      log_warn "Claude Code update failed — continuing."
+    ok "Claude Code CLI ready"
+    return
+  fi
+
+  # Avoid a duplicate install when claude comes from another source (dnf, npm)
+  if has_cmd claude; then
+    skip "Claude Code already installed at $(command -v claude)"
+    return
+  fi
+
+  # pipefail keeps a curl failure from being masked by the piped shell
+  sudo -u "$user" env HOME="$user_home" \
+    bash -c 'set -o pipefail; curl -fsSL https://claude.ai/install.sh | bash' || {
+      log_error "Failed to install Claude Code"
+      return 1
+    }
+
+  [[ -x "$binary" ]] || {
+    log_error "claude binary not found at $binary after installation"
+    return 1
+  }
+
+  ok "Claude Code installed — run 'claude' to log in"
 }
 
 # =============================================================================
