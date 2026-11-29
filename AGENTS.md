@@ -32,6 +32,9 @@ completions/              # Bash completion
 .agents/                  # Detailed contributor/agent documentation
 ```
 
+The project page lives on the separate `gh-pages` branch (see
+[Project page](#project-page)).
+
 ## Common commands
 
 ```bash
@@ -75,7 +78,7 @@ modules are separated by spaces; comma-separated lists such as `-m 20,30` are
   the user config, write logs, or purge the cache. Actions call `_begin_action`.
 - Never prompt without a terminal; require an explicit flag instead.
 - A new command or option updates `_cmd_help`, the completion script, the README
-  "Usage & CLI" section, and the CI smoke test.
+  "Usage & CLI" section, the CI smoke test, and the project page.
 
 ## Engineering rules
 
@@ -125,6 +128,20 @@ modules are separated by spaces; comma-separated lists such as `-m 20,30` are
     installations. Oh My Posh is the default shell prompt; do not reintroduce
     Starship.
 
+## Project page
+
+<https://lucasbt.github.io/initora/> is served from the root of the `gh-pages`
+branch: a single static EN/PT page (`index.html`, `styles.css`, `assets/`) that
+covers features, requirements, installation, modules, installed apps, CLI,
+configuration, safety, and contributing.
+
+- A change that alters something the page states (module behavior, installed
+  tools or their source, commands, switches, defaults, requirements) also updates
+  the page, in a separate pull request into `gh-pages`.
+- The code is the source of truth; the page describes only what it does.
+- Read `.agents/pages.md` before editing: section sources, translation rules,
+  validation, and publishing.
+
 ## Change workflow (mandatory)
 
 Every change, including documentation, follows this flow. Never commit directly
@@ -142,7 +159,11 @@ to `main`.
    already open for it. The PR runs CI and is the only way to promote changes to
    `main` and trigger the release pipeline.
 
-The work is not finished until the PR exists.
+**Page changes** are the exception to steps 1 and 4: branch from
+`origin/gh-pages` and open the PR into `gh-pages`. Merging it publishes the site.
+
+The work is not finished until the PR exists, including the page PR when the
+change calls for one.
 
 ## Safety checklist before committing
 
@@ -155,6 +176,7 @@ The work is not finished until the PR exists.
       installer; avoid duplicate sources (RPM + Nerd Fonts, for example).
 - [ ] No secrets, tokens, or machine-specific paths were added.
 - [ ] Existing user configuration is not overwritten.
+- [ ] The project page is still accurate, or a `gh-pages` PR updates it.
 
 ## Related documentation
 
@@ -164,3 +186,4 @@ The work is not finished until the PR exists.
 - `.agents/performance.md` — tuning decisions and rationale.
 - `.agents/known-issues.md` — resolved findings and current caveats.
 - `.agents/testing.md` — CI jobs and local validation.
+- `.agents/pages.md` — project page scope, rules, and publishing.

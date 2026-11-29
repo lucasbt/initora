@@ -6,7 +6,7 @@
      <br />
    </p>
    <p align="center">
-   <a href="https://fedoraproject.org/"><img src="https://img.shields.io/badge/Fedora-44+-blue?logo=fedora&logoColor=white" alt="Fedora"></a>
+   <a href="https://fedoraproject.org/"><img src="https://img.shields.io/badge/Fedora-40+-blue?logo=fedora&logoColor=white" alt="Fedora"></a>
    <a href="https://www.gnu.org/software/bash/"><img src="https://img.shields.io/badge/Shell-Bash-4EAA25?logo=gnu-bash&logoColor=white" alt="Shell: Bash"></a>
    <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
 </p>
@@ -14,6 +14,8 @@
 </div>
 
 #### Fedora Workstation Bootstrap for Developers
+
+**Project page:** <https://lucasbt.github.io/initora/>
 
 **Initora** is a high-end, modular, and idempotent bootstrap toolkit designed to transform a fresh Fedora Workstation installation into a professional development powerhouse. It automates everything while respecting your system and existing configurations.
 
@@ -28,7 +30,7 @@
 
 - **🤖 AI-Ready:** Built-in support for Antigravity CLI/Desktop, OpenCode CLI/Desktop, and Claude Code CLI.
 
-- **🎨 Visual Excellence:** Dark mode GNOME, 5 Nerd Fonts with ligatures, Microsoft fonts, custom Ptyxis terminal, and curated wallpaper collection.
+- **🎨 Visual Excellence:** Dark mode GNOME, 5 Nerd Fonts, Microsoft fonts, custom Ptyxis terminal, and an optional wallpaper collection.
 
 - **📦 App Ecosystem:** VSCode, Zed, Podman, AWS CLI, kubectl, DBeaver, Bruno, Insomnia, Obsidian, Bitwarden, Draw.io, Typora, Chrome, Firefox, Android Studio, Flutter, KVM/virt-manager, and more.
 
@@ -306,7 +308,7 @@ In both cases, open a new terminal (or `source ~/.local/share/bash-completion/co
 ```text
 .
 ├── AGENTS.md               # Guide for AI agents working on this repo
-├── .agents/                # Detailed architecture and maintenance docs
+├── .agents/                # Architecture, maintenance, and project page docs
 ├── bootstrap.sh            # Main entry point for installation
 ├── initora                 # CLI entry point for module management
 ├── initora-default.config  # Default configuration variables
@@ -375,7 +377,7 @@ Initora is built on a series of specialized scripts located in the `modules/` di
 - **VSCode:** Adds the official Microsoft repository and installs VSCode for system-wide updates.
 - **Bulk RPM Installation:** Reads `data/rpm-pkgs.list` and installs all packages in batch (20+ categories including development, productivity, graphics, office).
 - **Flathub Setup:** Configures Flatpak, removes the duplicate Fedora Flatpak remote, and adds Flathub for sandboxed applications.
-- **Bulk Flatpak Installation:** Reads `data/flatpak-pkgs.list` and installs Flatpak apps (messaging, media, utilities, GNOME extensions, Gearlever).
+- **Bulk Flatpak Installation:** Reads `data/flatpak-pkgs.list` and installs Flatpak apps (LocalSend, Gradia, Amberol, Extension Manager, Gear Lever, Parabolic, Apostrophe, and Buffer).
 - **Font Cache Update:** Refreshes the system font cache after installation.
 
 ---
@@ -400,15 +402,15 @@ Initora is built on a series of specialized scripts located in the `modules/` di
 
 **Container & Cloud Infrastructure:**
 - **Podman:** Rootless configuration with a user socket for IDE integration, Docker aliases, and native overlay storage (no `fuse-overlayfs`).
-- **Podman Desktop:** GUI client for container management with AppImage auto-update.
+- **Podman Desktop:** GUI client for container management, installed from the latest GitHub release tarball.
 - **AWS CLI v2:** Latest AWS command-line tools for infrastructure management.
 - **kubectl:** Latest stable release from `dl.k8s.io`, checksum-verified and updated on re-runs.
-- **REST Clients:** Bruno (latest x86_64 RPM from GitHub releases) and Insomnia for API testing.
+- **REST Clients:** Bruno and Insomnia (latest RPMs from GitHub releases) for API testing.
 
 **Databases & Documentation:**
-- **DBeaver Community:** Universal database manager with auto-setup.
-- **Draw.io:** Diagramming tool (AppImage).
-- **Typora:** Markdown editor with real-time preview (AppImage).
+- **DBeaver Community:** Universal database manager (latest RPM from GitHub releases).
+- **Draw.io:** Diagramming tool (latest RPM from GitHub releases).
+- **Typora:** Markdown editor with real-time preview (official portable tarball).
 
 **Mobile Development:**
 - **KVM/libvirt:** `qemu-kvm`, `libvirt`, `virt-manager`, group setup, and `libvirtd`.
@@ -464,9 +466,9 @@ Initora is built on a series of specialized scripts located in the `modules/` di
 - **Nerd Fonts:** Downloads and installs 5 monospace Nerd Fonts not already provided by RPM packages:
   - Hack, Meslo, Source Code Pro, Ubuntu Mono, and IBM Plex Mono (Blex Mono)
   - JetBrains Mono, Fira Code, and Cascadia Code come from Fedora RPM packages (`jetbrains-mono-fonts-all`, `fira-code-fonts`, `cascadia-code-fonts`)
-  - All fonts include programming ligatures and Unicode glyphs for IDE/terminal use
+  - Nerd Fonts add icon glyphs for terminal and editor use
 - **Microsoft Core Fonts:** Arial, Times New Roman, Courier New, etc. (via RPM installer).
-- **Wallpaper Collections:** Downloads curated wallpaper collection from GitHub (~100+ high-quality images) if enabled.
+- **Wallpaper Collection:** When enabled, offers to download a collection from GitHub. It asks first, and the default answer is no.
 
 ---
 
@@ -541,7 +543,7 @@ fi
 
 ## 🔄 Migration System
 
-Initora supports database migrations for applying updates between versions. Migrations are stored in the `migrations/` directory and are applied automatically by `bootstrap.sh` and `initora update` (or manually with `initora migrate`). This allows for seamless feature updates without requiring a full reinstall.
+Initora uses migrations to apply one-time fixes between versions. Migrations are stored in the `migrations/` directory and are applied automatically by `bootstrap.sh` and `initora update` (or manually with `initora migrate`). This allows for seamless feature updates without requiring a full reinstall.
 
 Each migration inspects the system and changes only what an older version left
 behind. On a clean installation they find nothing to fix and are simply recorded
