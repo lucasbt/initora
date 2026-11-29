@@ -55,7 +55,8 @@ sourced by `initora`. They run in numeric order during a full installation.
 - **Build dependencies:** compilers and development headers, including
   `ninja-build` and `gtk3-devel` for Flutter Linux desktop builds.
 - **Runtimes:** `mise` manages Java and Node.js (both `lts`), Python, Go, Rust,
-  Maven, and Gradle. Node setup also runs `corepack enable` and installs global
+  Maven, and Gradle. Node setup also runs
+  `corepack enable` (installing `corepack` first on Node 25+) and installs global
   npm tools. The activation block in `.bashrc` is managed idempotently.
 - **Containers:** rootless Podman, `podman-compose`, `podman-docker`, Buildah,
   Skopeo, a `docker=podman` shell alias, and a user `podman.socket`. VS Code is

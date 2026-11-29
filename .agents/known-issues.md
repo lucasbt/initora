@@ -199,6 +199,14 @@ Flatpak, `fwupdmgr`, and `loginctl` ran as the regular user, so polkit asked for
 the password in a GNOME window. They now run through `sudo`, and `fwupdmgr` uses
 `--no-reboot-check`.
 
+### 21. corepack missing on Node 25+
+
+**Status:** resolved.
+
+Node 25 and later no longer ship `corepack`, so module 20 failed to enable it.
+It is now installed with npm when missing. VS Code CLI deprecation warnings are
+silenced during extension installation.
+
 ## Current caveats
 
 - **VS Code format on save.** Only modified lines are formatted. Go, Rust, and

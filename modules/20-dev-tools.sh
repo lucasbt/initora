@@ -166,8 +166,8 @@ _install_mise_runtimes() {
     maven@latest gradle@latest || \
     log_warn "Maven/Gradle could not be installed with mise — continuing."
 
-  sudo -u "$user" env HOME="$user_home" "$mise_bin" exec -- \
-    corepack enable || log_warn "corepack enable failed — continuing."
+  _enable_corepack "$user" "$user_home" "$mise_bin" ||
+    log_warn "corepack enable failed — continuing."
 
   log_info "Installing global npm packages..."
   sudo -u "$user" env HOME="$user_home" "$mise_bin" exec -- \
@@ -183,6 +183,19 @@ _install_mise_runtimes() {
   ' || true
 
   ok "mise runtimes installed"
+}
+
+# Node 25+ no longer ships corepack, so install it when the mise Node lacks it.
+# Usage: _enable_corepack <user> <user home> <mise binary>
+_enable_corepack() {
+  local user="$1" user_home="$2" mise_bin="$3"
+  local run=(sudo -u "$user" env HOME="$user_home" "$mise_bin")
+
+  "${run[@]}" exec -- sh -c '
+    [ -x "$(dirname "$(command -v node)")/corepack" ] || npm install -g corepack
+  ' &&
+    "${run[@]}" exec -- corepack enable &&
+    "${run[@]}" reshim
 }
 
 # =============================================================================
@@ -663,14 +676,16 @@ _install_vscode_extensions() {
 
   local wanted installed extension added=0 failed=0
   mapfile -t wanted < <(sed 's/#.*//;s/[[:space:]]//g;/^$/d' "$list_file")
-  installed=$(sudo -u "$user" env HOME="$user_home" code --list-extensions 2>/dev/null) || installed=""
+  # NODE_NO_WARNINGS silences Node deprecation noise from the VS Code CLI itself
+  local code_cli=(sudo -u "$user" env HOME="$user_home" NODE_NO_WARNINGS=1 code)
+  installed=$("${code_cli[@]}" --list-extensions 2>/dev/null) || installed=""
 
   for extension in "${wanted[@]}"; do
     # Marketplace IDs are case-insensitive
     grep -qixF "$extension" <<< "$installed" && continue
 
     log_info "Installing VS Code extension: ${extension}"
-    if sudo -u "$user" env HOME="$user_home" code --install-extension "$extension" </dev/null; then
+    if "${code_cli[@]}" --install-extension "$extension" </dev/null; then
       added=$((added + 1))
     else
       log_warn "Could not install VS Code extension: ${extension}"
