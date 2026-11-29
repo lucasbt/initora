@@ -62,7 +62,8 @@ sourced by `initora`. They run in numeric order during a full installation.
   pointed at the `podman` client.
   No `fuse-overlayfs` or custom `storage.conf` is written.
 - **Editors:** Zed and VS Code. `settings.json` is copied from
-  `data/vscode-settings.json` only when missing (never overwritten). Format on
+  `data/vscode-settings.json` only when missing (never overwritten), adding the
+  mise JDK (`installs/java/global`) to `java.configuration.runtimes`. Format on
   save uses `modifications`, so nothing rewrites whole files. Missing extensions
   from `data/vscode-extensions.list` are installed; a failure only warns.
   IntelliJ IDEA and Pulsar are not installed.
