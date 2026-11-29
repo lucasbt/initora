@@ -69,55 +69,212 @@ bash bootstrap.sh
 
 ## 🛠 Usage & CLI
 
-Initora provides a comprehensive CLI with both interactive and scripted modes.
+```text
+initora [command] [options]
+```
 
-| Command | Description |
+Run `initora` without arguments for the interactive menu, or use a command
+directly in the terminal and in scripts.
+
+| Command | What it does | Changes the system? |
+| :--- | :--- | :---: |
+| [`initora`](#interactive-menu) | Interactive module menu | Yes, after selection |
+| [`initora install [module...]`](#install) | Run setup modules | Yes |
+| [`initora list`](#list) | List modules | No |
+| [`initora doctor`](#doctor) | Check the local installation | No |
+| [`initora update`](#update) | Self-update and apply migrations | Yes |
+| [`initora config`](#config) | Edit your configuration | Config file only |
+| [`initora log [N]`](#log) | View execution logs | No |
+| [`initora uninstall`](#uninstall) | Remove initora | Yes |
+| [`initora help [command]`](#help-and-version) | Show help | No |
+| [`initora version`](#help-and-version) | Show the version | No |
+
+### First steps
+
+```bash
+initora doctor              # 1. Is the installation healthy?
+initora config              # 2. Adjust toggles (what gets installed)
+initora list                # 3. See the modules
+initora install system      # 4. Run one module...
+initora -ia                 #    ...or the full setup
+initora log                 # 5. Review what happened
+```
+
+### Interactive menu
+
+```bash
+initora
+```
+
+Lists every module with its description. With `gum`, use **space** to select one
+or more entries, **enter** to confirm, and **esc** to cancel. Selected modules
+run in numeric order; choosing `all` runs everything. Without `gum`, a numbered
+Bash menu accepts one choice. Cancelling changes nothing. The menu needs a
+terminal: in a script or pipe, `initora` prints the help and exits with code `2`.
+
+### install
+
+```text
+initora install [options] [module...]
+```
+
+| Option | Effect |
 | :--- | :--- |
-| `initora` | Interactive module selector (GUM UI). Choose modules via menu. |
-| `initora install` | Execute all 5 modules in sequence (full setup). |
-| `initora -ia` | Short form for a full installation (all modules). |
-| `initora install -m 20` | Run a specific module (e.g., dev tools). Use `00`, `10`, `20`, `30`, `40`. |
-| `initora list` | Show all available modules and their descriptions. |
-| `initora update` | Self-update repository and apply pending migrations. |
-| `initora config` | Edit user configuration file (`~/.config/initora/initora.config`). |
-| `initora log` | View execution logs interactively via `less` (search with `/`). |
-| `initora uninstall` | Remove initora completely (binary, config, cache, aliases). |
+| `-a`, `--all` | Run all modules without asking |
+| `-m`, `--module <id>` | Module to run; may be repeated |
+| `-y`, `--yes` | Answer yes to the full-installation confirmation |
 
-### Usage Examples
+A module can be given by number (`30`), name (`desktop`), or full name
+(`30-desktop`):
 
-**Full installation:**
+| Number | Name | Contents |
+| :--- | :--- | :--- |
+| `00` | `system` | DNF, repositories, multimedia, drivers |
+| `10` | `packages` | Applications (RPM, Flatpak, vendor) |
+| `20` | `dev-tools` | Runtimes, containers, editors, AI tools |
+| `30` | `desktop` | GNOME, terminal, fonts |
+| `40` | `optimizations` | Kernel and journal tuning |
+
 ```bash
-initora -ia
+initora install                      # Shows the modules and asks before running all
+initora install --all                # Full setup, no questions
+initora -ia                          # Short form of the line above
+initora install 20                   # Development tools only
+initora install system desktop       # Two modules, separated by spaces
+initora install -m 20 -m 40          # The same idea using flags
+initora -i dev-tools                 # -i is short for install
 ```
 
-**Install only Dev Tools:**
+How it behaves:
+
+- **Validated first.** All module names are checked before anything runs or
+  `sudo` is requested.
+- **Order.** Modules run in numeric order and only once, however you type them.
+- **Separators.** Use spaces. Comma lists such as `20,30` are rejected.
+- **Confirmation.** Only `initora install` with no module and no option asks
+  first (the default answer is *no*). Without a terminal, pass `--all` or `--yes`.
+- **Re-runs are safe.** Modules skip what is already in place.
+
+### list
+
 ```bash
-initora install -m 20
+initora list
 ```
 
-**Install a module by name:**
+Prints the number, name, and description of each module in `modules/`.
+
+### doctor
+
 ```bash
-initora install -m desktop
+initora doctor
 ```
 
-**View logs:**
+A read-only health check that needs neither `sudo` nor network. It covers the
+Fedora version and architecture, the installation repository, the `initora` link
+and `PATH`, the user config, Bash completion, the GNOME menu entry, dependencies
+(`git`, `curl`, and the recommended `jq`, `gum`, `less`), and pending migrations.
+Each warning says how to fix it when initora can. It exits `1` only on errors, so
+it works in scripts:
+
 ```bash
-initora log
+initora doctor && initora -ia
 ```
 
-### Uninstallation
+### update
+
 ```bash
-initora uninstall
+initora update
 ```
-Removes binary, config, cache, and aliases. *(Does not revert installed packages or system changes.)*
+
+Pulls the latest version, runs pending [migrations](#-migration-system) (asking
+for `sudo`), refreshes Bash completion, and shows the new commits. Your config is
+never overwritten. If the installation directory has local changes, you are asked
+before they are discarded; without a terminal the update aborts and keeps them.
+
+### config
+
+```bash
+initora config
+EDITOR="code --wait" initora config
+```
+
+Opens `~/.config/initora/initora.config`, creating it from the defaults if
+needed. The editor is `$VISUAL`, then `$EDITOR`, then `nano` or `vi`. Example
+overrides:
+
+```bash
+INSTALL_ANDROID_STUDIO=false
+MISE_NODE_VERSION=22
+```
+
+### log
+
+```text
+initora log [N] [-f|--follow]
+initora log -l|--list
+```
+
+| Argument | Effect |
+| :--- | :--- |
+| `N` | Open the N-th most recent log (`1`, the latest, is the default) |
+| `-l`, `--list` | List the available logs with date and command |
+| `-f`, `--follow` | Follow the log while it is written |
+
+```bash
+initora log                  # Latest run, opened in less (/ searches, q quits)
+initora log --list           # Which runs are stored?
+initora log 2                # The run before the latest
+initora log --follow         # Watch a running installation from another terminal
+initora log | grep ERROR     # Plain output when piped
+```
+
+### uninstall
+
+```bash
+initora uninstall            # Asks for confirmation
+initora uninstall --yes      # No questions (required without a terminal)
+```
+
+Removes the `initora` command, Bash completion, GNOME menu entry, configuration,
+cache, logs, and installation directory. It does **not** revert installed
+packages or system changes.
+
+### help and version
+
+```bash
+initora help                 # Command overview (also -h, --help)
+initora help install         # Details for one command
+initora log --help           # Same, from the command itself
+initora version              # Also -V, --version
+```
+
+### Exit codes and output
+
+| Code | Meaning |
+| :---: | :--- |
+| `0` | Success (including a confirmation you declined) |
+| `1` | A module or operation failed |
+| `2` | Usage error: unknown command, option, or module, or a missing confirmation |
+
+Colors are disabled when output is not a terminal or when `NO_COLOR` is set:
+
+```bash
+NO_COLOR=1 initora doctor
+```
+
+> **Upgrading from an earlier version:** the undocumented top-level forms
+> `initora --all`, `initora --module`, and `initora --list` were removed. Use
+> `initora -ia`, `initora install -m <id>`, and `initora list`. `initora install`
+> without arguments now asks for confirmation.
 
 ## ⌨️ Shell Autocomplete
 
 Initora ships with a bash completion script that suggests:
 
-- **Top-level commands:** `install`, `list`, `update`, `uninstall`, `config`, `log`, `--help`, `-ia`
-- **`install` flags:** `--all`/`-a`, `--module`/`-m`
-- **Module names** for `-m`/`--module`, resolved dynamically from `initora list` (e.g. `system`, `dev-tools`, `desktop`, `optimizations`) — no need to remember module numbers
+- **Commands:** `install`, `list`, `doctor`, `update`, `config`, `log`, `uninstall`, `help`, `version`, and the shortcuts
+- **Options** of `install`, `log`, and `uninstall`
+- **Module names** for `install` (positional or after `-m`/`--module`), resolved dynamically from `initora list`
+- **Command names** after `initora help`
 
 ```bash
 initora install -m <TAB>
@@ -126,7 +283,7 @@ initora install -m <TAB>
 
 **Installation:**
 - **New installs:** handled automatically by `bootstrap.sh` — the script is copied to `~/.local/share/bash-completion/completions/initora`.
-- **Existing installs:** applied automatically the next time you run `initora update`, via migration [`0002-bash-completion.sh`](migrations/0002-bash-completion.sh).
+- **Existing installs:** installed and refreshed by `initora update`.
 
 In both cases, open a new terminal (or `source ~/.local/share/bash-completion/completions/initora`) to activate it in your current session.
 
@@ -152,7 +309,9 @@ In both cases, open a new terminal (or `source ~/.local/share/bash-completion/co
 ├── migrations/            # One-shot migration scripts
 │   ├── 0001-desktop-entry.sh
 │   ├── 0002-bash-completion.sh
-│   └── 0003-modern-hardware-cleanup.sh
+│   ├── 0003-modern-hardware-cleanup.sh
+│   ├── 0004-mise-runtimes.sh
+│   └── 0005-refresh-completion.sh
 ├── modules/               # Modular setup scripts
 │   ├── 00-system.sh
 │   └── ...
@@ -315,7 +474,7 @@ When you run `initora install`, `initora -ia`, or select modules interactively:
 
 1. Each module is sourced dynamically from `modules/NN-name.sh`
 2. The module function (e.g., `module_20_dev_tools`) is executed
-3. Logging is performed in real-time to `~/.cache/initora/initora.log`
+3. Logging is performed in real time to a new file in `~/.cache/initora/logs/`
 4. If a module fails, execution stops and the error is logged with a stack trace
 5. Modules are **fully idempotent** — re-running them detects existing state and skips redundant operations
 
@@ -369,30 +528,24 @@ Initora supports database migrations for applying updates between versions. Migr
 - `0001-desktop-entry.sh` — Adds GNOME application menu integration for existing installations.
 - `0002-bash-completion.sh` — Installs bash tab-completion for existing installations (see [Shell Autocomplete](#-shell-autocomplete)).
 - `0003-modern-hardware-cleanup.sh` — Removes legacy I/O scheduler udev rules, the `fuse-overlayfs` Podman storage override, and obsolete sysctl keys from older hardware tuning.
+- `0004-mise-runtimes.sh` — Removes the old initora-generated SDKMAN, NVM, Go, Rust, and Starship blocks from `.bashrc`.
+- `0005-refresh-completion.sh` — Refreshes Bash completion for the revised CLI.
 
 ## 🔍 Logs & Troubleshooting
 
-Initora maintains a detailed execution log to help you track changes and debug issues.
+Every `install`, `update`, and `uninstall` run writes its own log. Read-only
+commands never touch them. The last 10 are kept:
 
-### Interactive Log Viewer
-The easiest way to view and search through logs is using the built-in command:
-```bash
-initora log
-```
-This opens the log file in `less`, starting at the most recent entries. Use `j`/`k` to scroll, `/` to search, and `q` to quit.
-
-### View Real-time Logs
-Monitor the installation process as it happens:
-```bash
-tail -f ~/.cache/initora/initora.log
+```text
+~/.cache/initora/logs/20261129-143000-install-12345.log
+~/.cache/initora/initora.log          # symlink to the latest log
 ```
 
-### Log Location
-The log file is stored at:
-`~/.cache/initora/initora.log`
+Use [`initora log`](#log) to read them. `initora uninstall` removes them.
 
 ### Debugging Errors
-If a module fails, the error handler will print a stack trace both to the terminal and the log file. You can quickly search for errors using:
+Start with `initora doctor`. If a module fails, the error handler prints a stack
+trace to the terminal and the log. To search for errors:
 ```bash
 grep "ERROR" ~/.cache/initora/initora.log
 ```

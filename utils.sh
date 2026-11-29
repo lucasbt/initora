@@ -17,6 +17,12 @@ CLR_ORANGE='\033[38;5;208m'
 CLR_BOLD='\033[1m'
 CLR_DIM="\e[2m"
 
+# Plain output when NO_COLOR is set (https://no-color.org) or stdout is not a TTY
+if [[ -n "${NO_COLOR:-}" || ! -t 1 ]]; then
+  CLR_RESET='' CLR_RED='' CLR_GREEN='' CLR_YELLOW='' CLR_BLUE=''
+  CLR_CYAN='' CLR_MAGENTA='' CLR_ORANGE='' CLR_BOLD='' CLR_DIM=''
+fi
+
 _UTILS_LOADED=true
 
 # =============================================================================

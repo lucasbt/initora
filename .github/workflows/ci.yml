@@ -70,16 +70,47 @@ jobs:
           cp -a "$GITHUB_WORKSPACE" /home/tester/.local/share/initora
           chown -R tester:tester /home/tester
 
-          # $HOME is expanded by the tester shell inside `su -`, not by the runner.
-          # shellcheck disable=SC2016
-          su - tester -c '$HOME/.local/share/initora/initora --help' > /tmp/initora-help.txt
-          grep -q -- '-ia' /tmp/initora-help.txt
+          cat > /tmp/cli-smoke.sh <<'SMOKE'
+          set -euo pipefail
+          cli="$HOME/.local/share/initora/initora"
 
-          # shellcheck disable=SC2016
-          su - tester -c '$HOME/.local/share/initora/initora list'
+          # Usage: expect <exit code> <args...>
+          expect() {
+            local want="$1" got=0
+            shift
+            "$cli" "$@" > /tmp/initora-out.txt 2>&1 < /dev/null || got=$?
+            if [[ "$got" -ne "$want" ]]; then
+              echo "initora $*: expected exit $want, got $got" >&2
+              cat /tmp/initora-out.txt >&2
+              exit 1
+            fi
+          }
 
-          # Comma-separated module IDs are no longer supported.
-          if su - tester -c 'TERM=xterm ~/.local/share/initora/initora install -m 20,30'; then
-            echo "Expected comma-separated module IDs to be rejected" >&2
-            exit 1
-          fi
+          expect 0 --help
+          grep -q -- '-ia' /tmp/initora-out.txt
+          expect 0 --version
+          grep -q '^initora v' /tmp/initora-out.txt
+          expect 0 help install
+          grep -q -- '--yes' /tmp/initora-out.txt
+          expect 0 log --help
+          expect 0 list
+          grep -q '20-dev-tools' /tmp/initora-out.txt
+
+          # Usage errors
+          expect 2 unknown-command
+          expect 2 --all
+          expect 2 install -m 20,30
+          expect 2 install no-such-module
+          # A full installation needs confirmation or --all/--yes
+          expect 2 install
+          expect 2 uninstall
+
+          # Read-only commands must not truncate the log
+          mkdir -p "$HOME/.cache/initora"
+          echo "previous run" > "$HOME/.cache/initora/initora.log"
+          expect 0 list
+          expect 0 log
+          grep -q 'previous run' /tmp/initora-out.txt
+          SMOKE
+
+          su - tester -c 'bash /tmp/cli-smoke.sh'

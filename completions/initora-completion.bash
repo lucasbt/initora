@@ -38,41 +38,34 @@ _initora_completion() {
     cword=$COMP_CWORD
   }
 
-  local top_commands="install list update uninstall config log help --help -h -i -ia"
-  local install_opts="--all -a --module -m"
-
-  # Complete the value right after --module / -m
-  case "$prev" in
-    --module|-m)
-      mapfile -t COMPREPLY < <(compgen -W "$(_initora_module_ids)" -- "$cur")
-      return 0
-      ;;
-  esac
-
-  # Figure out the subcommand (first non-option word) already typed
-  local subcmd=""
-  local i
-  for (( i=1; i<${#words[@]}-1; i++ )); do
-    case "${words[i]}" in
-      install|-i)
-        subcmd="install"
-        break
-        ;;
-    esac
-  done
-
-  if [[ "$subcmd" == "install" ]]; then
-    mapfile -t COMPREPLY < <(compgen -W "$install_opts" -- "$cur")
-    return 0
-  fi
+  local commands="install list doctor update config log uninstall help version"
+  local top_words="$commands --help --version -h -V -i -ia"
+  local candidates=""
 
   if [[ $cword -eq 1 ]]; then
-    mapfile -t COMPREPLY < <(compgen -W "$top_commands" -- "$cur")
-    return 0
+    candidates="$top_words"
+  else
+    case "${words[1]}" in
+      install|-i)
+        case "$prev" in
+          -m|--module) candidates="$(_initora_module_ids)" ;;
+          *)
+            candidates="--all -a --module -m --yes -y --help"
+            [[ "$cur" == -* ]] || candidates="$(_initora_module_ids) $candidates"
+            ;;
+        esac
+        ;;
+      -ia)       candidates="--yes -y --help" ;;
+      log)       candidates="--list -l --follow -f --help" ;;
+      uninstall) candidates="--yes -y --help" ;;
+      help|-h|--help)
+        [[ $cword -eq 2 ]] && candidates="$commands"
+        ;;
+      list|doctor|update|config|version) candidates="--help" ;;
+    esac
   fi
 
-  # Default: no more suggestions
-  COMPREPLY=()
+  mapfile -t COMPREPLY < <(compgen -W "$candidates" -- "$cur")
   return 0
 }
 

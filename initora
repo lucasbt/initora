@@ -3,20 +3,22 @@
 # initora -- Fedora Workstation Bootstrap for Developers
 #
 # Usage:
-#   initora                      Interactive menu
-#   initora install              Run all modules in sequence
-#   initora install --all        Run all modules (explicit)
-#   initora -ia                  Run all modules (short form)
-#   initora install -m <id>      Run a specific module (by number or name)
-#   initora list                 List available modules
-#   initora update               Self-update from the remote repository
-#   initora uninstall            Uninstall initora
-#   initora config               Open user config in $EDITOR
-#   initora --help               Show this help
+#   initora                        Interactive menu
+#   initora install [module...]    Run modules (asks before running all of them)
+#   initora -ia                    Run all modules without asking
+#   initora list                   List available modules
+#   initora doctor                 Check the local installation (read-only)
+#   initora update                 Self-update and apply migrations
+#   initora config                 Open the user config in your editor
+#   initora log [N]                View execution logs
+#   initora uninstall              Uninstall initora
+#   initora help [command]         Show help
+#   initora version                Show the version
 #
-# Install dir:  ~/.local/share/initora
-# User config:  ~/.config/initora/initora.config
-# Log:          ~/.cache/initora/initora.log
+# Exit codes:    0 success, 1 failure, 2 usage error
+# Install dir:   ~/.local/share/initora
+# User config:   ~/.config/initora/initora.config
+# Logs:          ~/.cache/initora/logs/ (initora.log points to the latest)
 # =============================================================================
 
 # =============================================================================
@@ -26,12 +28,18 @@
 set -Eeuo pipefail
 
 CURRENT_MODULE="initora-main"
+SUDO_KEEPALIVE_PID=""
+CLEAN_CACHE=false
+LOG_KEEP=10
 
 initialize_sudo() {
+  # One keepalive per run is enough
+  [[ -n "$SUDO_KEEPALIVE_PID" ]] && return 0
+
   echo ""
   log_warn "Requesting administrator privileges..."
 
-  sudo -n true && log_success "Sudo Session Active!" || true
+  sudo -n true 2>/dev/null && log_success "Sudo Session Active!" || true
 
   sudo -v || {
     log_error "Failed to acquire sudo privileges"
@@ -43,7 +51,7 @@ initialize_sudo() {
     sudo -n true
     sleep 60
     kill -0 "$$" || exit
-  done 2>/dev/null &
+  done >/dev/null 2>&1 &
 
   SUDO_KEEPALIVE_PID=$!
 }
@@ -51,11 +59,13 @@ initialize_sudo() {
 cleanup() {
   local exit_code=$?
 
-  if [[ $exit_code -eq 0 && -d "${CACHE_DIR:-}" ]]; then
-    find "$CACHE_DIR" -mindepth 1 ! -name '*.log' -delete 2>/dev/null || true
+  # Only commands that run actions purge the download cache; logs are kept
+  if [[ $exit_code -eq 0 && "$CLEAN_CACHE" == "true" && -d "${CACHE_DIR:-}" ]]; then
+    find "$CACHE_DIR" -mindepth 1 ! -path "${CACHE_DIR}/logs" ! -name '*.log' \
+      -delete 2>/dev/null || true
   fi
 
-  if [[ -n "${SUDO_KEEPALIVE_PID:-}" ]]; then
+  if [[ -n "$SUDO_KEEPALIVE_PID" ]]; then
     kill "$SUDO_KEEPALIVE_PID" &>/dev/null || true
   fi
 }
@@ -143,6 +153,8 @@ BIN_PATH="${BIN_DIR}/initora"
 CONFIG_DIR="${SETUP_HOME}/.config/initora"
 SCRIPT_DIR="${SETUP_HOME}/.local/share/initora"
 SCRIPT_VERSION="$(cat "${SCRIPT_DIR}/version" 2>/dev/null | tr -d '[:space:]' || echo "unknown")"
+COMPLETION_FILE="${SETUP_HOME}/.local/share/bash-completion/completions/initora"
+DESKTOP_FILE="${SETUP_HOME}/.local/share/applications/initora.desktop"
 
 # =============================================================================
 # Load config (default + user override)
@@ -151,31 +163,84 @@ source "${SCRIPT_DIR}/utils.sh"
 source "${SCRIPT_DIR}/initora-default.config"
 
 USER_CONFIG="${SETUP_HOME}/.config/initora/initora.config"
-if [[ $EUID -eq 0 && -n "${SETUP_HOME:-}" ]]; then
-  USER_CONFIG="${SETUP_HOME}/.config/initora/initora.config"
-fi
 
-if [[ ! -f "$USER_CONFIG" ]]; then
-  mkdir -p "$(dirname "$USER_CONFIG")"
-  install -m 600 "${SCRIPT_DIR}/initora-default.config" "$USER_CONFIG"
-  log_info "User config created at: $USER_CONFIG"
+if [[ -f "$USER_CONFIG" ]]; then
+  # shellcheck disable=SC1090
+  source "$USER_CONFIG"
 fi
-
-# shellcheck disable=SC1090
-source "$USER_CONFIG"
 
 [[ -z "${SETUP_USER:-}" ]] && SETUP_USER="$USER"
 [[ -z "${SETUP_HOME:-}" ]] && SETUP_HOME=$(eval echo "~${SETUP_USER}")
 
-LOG_FILE="${CACHE_DIR:-${SETUP_HOME}/.cache/initora}/initora.log"
-mkdir -p "$(dirname "$LOG_FILE")" 2>/dev/null || true
-: > "$LOG_FILE"
+CACHE_DIR="${CACHE_DIR:-${SETUP_HOME}/.cache/initora}"
+# Read-only commands write no log; actions open one with _start_log
+LOG_FILE="/dev/null"
 
 export SETUP_USER SETUP_HOME LOG_FILE
 
-_safe_clear() {
-  [[ "${INITORA_ALL_RUN:-0}" == "1" ]] && return 0
-  clear
+# Create the user config from the defaults; never overwrites an existing one
+_ensure_user_config() {
+  [[ -f "$USER_CONFIG" ]] && return 0
+
+  mkdir -p "$(dirname "$USER_CONFIG")"
+  install -m 600 "${SCRIPT_DIR}/initora-default.config" "$USER_CONFIG"
+  log_info "User config created at: $USER_CONFIG"
+}
+
+# =============================================================================
+# Logs
+#
+# One file per run in ${CACHE_DIR}/logs. ${CACHE_DIR}/initora.log is a symlink
+# to the latest one. File names start with a timestamp, so they sort by age.
+# =============================================================================
+
+# Log files, newest first
+_log_files() {
+  [[ -d "${CACHE_DIR}/logs" ]] || return 0
+  find "${CACHE_DIR}/logs" -maxdepth 1 -type f -name '*.log' | sort -r
+}
+
+_start_log() {
+  local name
+  name="$(date +%Y%m%d-%H%M%S)-$1-$$.log"
+
+  mkdir -p "${CACHE_DIR}/logs"
+  LOG_FILE="${CACHE_DIR}/logs/${name}"
+  : > "$LOG_FILE"
+  ln -sfn "logs/${name}" "${CACHE_DIR}/initora.log"
+  export LOG_FILE
+
+  local files i
+  mapfile -t files < <(_log_files)
+  for ((i = LOG_KEEP; i < ${#files[@]}; i++)); do
+    rm -f "${files[i]}"
+  done
+}
+
+# Common setup for commands that change the system
+_begin_action() {
+  _start_log "$1"
+  CLEAN_CACHE=true
+  _ensure_user_config
+}
+
+# =============================================================================
+# Argument helpers
+# =============================================================================
+
+# Usage: _usage_error <command|""> <message>
+_usage_error() {
+  local topic="$1"; shift
+  {
+    log_error "$*"
+    echo "Run 'initora help${topic:+ $topic}' for usage."
+  } >&2
+  exit 2
+}
+
+_expect_no_args() {
+  local topic="$1"; shift
+  [[ $# -eq 0 ]] || _usage_error "$topic" "Unexpected argument for '${topic}': $1"
 }
 
 # =============================================================================
@@ -184,6 +249,7 @@ _safe_clear() {
 
 declare -A MODULE_FILES
 declare -A MODULE_NAMES
+declare -A MODULE_DESCRIPTIONS
 
 _discover_modules() {
   local modules_dir="${SCRIPT_DIR}/modules"
@@ -194,11 +260,20 @@ _discover_modules() {
     local name="${base#*-}"
     MODULE_FILES["$num"]="$file"
     MODULE_NAMES["$num"]="${num} -- ${name}"
+    # Taken from the header line: "# modules/NN-name.sh -- Description"
+    MODULE_DESCRIPTIONS["$num"]=$(awk '/^# modules\/[^ ]+ -- / {
+      sub(/^# modules\/[^ ]+ -- /, ""); print; exit }' "$file")
   done < <(find "$modules_dir" -maxdepth 1 -name "[0-9]*.sh" -print0 | sort -z)
+}
+
+_sorted_module_ids() {
+  printf '%s\n' "${!MODULE_FILES[@]}" | sort
 }
 
 _resolve_module_id() {
   local input="$1"
+
+  [[ -n "$input" ]] || return 1
 
   if [[ -n "${MODULE_FILES[$input]:-}" ]]; then
     echo "$input"
@@ -219,22 +294,21 @@ _resolve_module_id() {
   return 1
 }
 
+_print_modules() {
+  local num base
+  for num in $(_sorted_module_ids); do
+    base=$(basename "${MODULE_FILES[$num]}" .sh)
+    printf "  %-4s  %-18s  %s\n" "$num" "$base" "${MODULE_DESCRIPTIONS[$num]}"
+  done
+}
+
 # =============================================================================
 # Module execution
 # =============================================================================
 
+# Usage: _run_module <resolved id>
 _run_module() {
-  local input="$1"
-  local resolved
-
-  if ! resolved=$(_resolve_module_id "$input"); then
-    log_error "Module not found: '$input'"
-    return 1
-  fi
-
-  initialize_sudo
-
-  local file="${MODULE_FILES[$resolved]}"
+  local file="${MODULE_FILES[$1]}"
 
   CURRENT_MODULE="$(basename "$file")"
 
@@ -256,20 +330,98 @@ _run_module() {
   CURRENT_MODULE="initora-main"
 }
 
-_run_all_modules() {
-  export INITORA_ALL_RUN=1
-  local sorted_keys
-  mapfile -t sorted_keys < <(printf '%s\n' "${!MODULE_FILES[@]}" | sort)
-
+# Usage: _run_modules <resolved id>...
+_run_modules() {
+  _begin_action install
+  _preflight_check
   initialize_sudo
 
-  log_section "Running ALL modules in sequence"
-  
-  for num in "${sorted_keys[@]}"; do
+  log_section "Running $# module(s): $*"
+
+  local num
+  for num in "$@"; do
     _run_module "$num"
   done
-  unset INITORA_ALL_RUN
-  log_success "All modules completed successfully!"
+
+  log_success "Finished $# module(s): $*"
+  echo ""
+  log_success "initora done. Log saved to: ${LOG_FILE} (view with 'initora log')"
+  echo ""
+}
+
+# =============================================================================
+# install
+# =============================================================================
+
+_cmd_install() {
+  local all=false assume_yes=false
+  local targets=()
+
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      -a|--all) all=true ;;
+      -y|--yes) assume_yes=true ;;
+      -m|--module)
+        [[ -n "${2:-}" && "$2" != -* ]] ||
+          _usage_error install "Option $1 requires a module number or name."
+        targets+=("$2")
+        shift
+        ;;
+      -*) _usage_error install "Unknown install option: $1" ;;
+      *)  targets+=("$1") ;;
+    esac
+    shift
+  done
+
+  if [[ "$all" == "true" && ${#targets[@]} -gt 0 ]]; then
+    _usage_error install "Use either --all or a list of modules, not both."
+  fi
+
+  # Resolve every target before running anything
+  local ids=() target id
+  for target in "${targets[@]}"; do
+    if [[ "$target" == *,* ]]; then
+      _usage_error install "Module not found: '$target' (separate modules with spaces, not commas)."
+    fi
+    id=$(_resolve_module_id "$target") ||
+      _usage_error install "Module not found: '$target' (see 'initora list')."
+    ids+=("$id")
+  done
+
+  if [[ ${#ids[@]} -gt 0 ]]; then
+    # Numeric order, without duplicates
+    mapfile -t ids < <(printf '%s\n' "${ids[@]}" | sort -u)
+  else
+    mapfile -t ids < <(_sorted_module_ids)
+
+    if [[ "$all" == "false" && "$assume_yes" == "false" ]]; then
+      [[ -t 0 ]] ||
+        _usage_error install "No terminal to confirm a full installation. Use --all or --yes."
+
+      echo "The following modules will run:"
+      _print_modules
+      if ! ask_yes_no "Install all ${#ids[@]} modules?" "n"; then
+        log_info "Installation aborted. Nothing was changed."
+        return 0
+      fi
+    fi
+  fi
+
+  _print_banner
+  _run_modules "${ids[@]}"
+}
+
+# =============================================================================
+# list
+# =============================================================================
+
+_cmd_list() {
+  _expect_no_args list "$@"
+
+  echo "Available modules:"
+  _print_modules
+  echo ""
+  echo "Run with: initora install <number|name>..."
 }
 
 # =============================================================================
@@ -350,6 +502,11 @@ _run_pending_migrations() {
 # =============================================================================
 
 _cmd_update() {
+  _expect_no_args update "$@"
+
+  _print_banner
+  _begin_action update
+
   log_section "initora self-update"
 
   local install_dir="${SETUP_HOME}/.local/share/initora"
@@ -386,6 +543,12 @@ _cmd_update() {
     git -C "$install_dir" status --short
 
     echo ""
+
+    if [[ ! -t 0 ]]; then
+      log_error "Cannot ask for confirmation without a terminal. Update aborted."
+      log_info "Commit or stash the changes, or run 'initora update' in a terminal."
+      exit 1
+    fi
 
     if has_cmd gum; then
       if ! gum confirm "Discard local changes and update from remote?"; then
@@ -431,6 +594,8 @@ _cmd_update() {
   find "${install_dir}/migrations" \
     -name "*.sh" \
     -exec chmod +x {} \; 2>/dev/null || true
+
+  _refresh_completion
 
   # ---------------------------------------------------------------------------
   # Version / revision info
@@ -486,41 +651,224 @@ _cmd_update() {
   echo ""
   echo ""
 
-  log_info "User config preserved at: ${SETUP_HOME}/.config/initora/initora.config"
+  log_info "User config preserved at: ${USER_CONFIG}"
 }
 
 # =============================================================================
-# Open user config in $EDITOR
+# config -- open the user config in an editor
 # =============================================================================
 
 _cmd_config() {
-  local config_file="${SETUP_HOME}/.config/initora/initora.config"
+  _expect_no_args config "$@"
+  _ensure_user_config
 
-  if [[ ! -f "$config_file" ]]; then
-    log_info "User config not found. Creating from defaults..."
-    mkdir -p "$(dirname "$config_file")"
-    cp "${SCRIPT_DIR}/initora-default.config" "$config_file"
-    log_success "Config created: $config_file"
+  local editor="${VISUAL:-${EDITOR:-}}"
+  if [[ -z "$editor" ]]; then
+    if has_cmd nano; then editor="nano"; else editor="vi"; fi
   fi
 
-  local editor="${EDITOR:-${VISUAL:-vi}}"
-  log_info "Opening config with: $editor"
-  "$editor" "$config_file"
+  # The variable may carry arguments, e.g. "code --wait"
+  local editor_cmd
+  read -ra editor_cmd <<< "$editor"
+
+  if ! has_cmd "${editor_cmd[0]}"; then
+    log_error "Editor not found: ${editor_cmd[0]} (set VISUAL or EDITOR)"
+    exit 1
+  fi
+
+  log_info "Opening ${USER_CONFIG} with: ${editor}"
+  "${editor_cmd[@]}" "$USER_CONFIG"
+}
+
+# =============================================================================
+# log
+# =============================================================================
+
+_cmd_log() {
+  local list=false follow=false index=""
+
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      -l|--list)   list=true ;;
+      -f|--follow) follow=true ;;
+      -*)          _usage_error log "Unknown log option: $1" ;;
+      *)
+        [[ -z "$index" && "$1" =~ ^[1-9][0-9]*$ ]] ||
+          _usage_error log "Expected a single positive log number, got: $1"
+        index="$1"
+        ;;
+    esac
+    shift
+  done
+
+  if [[ "$list" == "true" && ( "$follow" == "true" || -n "$index" ) ]]; then
+    _usage_error log "--list cannot be combined with other arguments."
+  fi
+
+  local files
+  mapfile -t files < <(_log_files)
+
+  # Single log file written by older versions
+  local legacy="${CACHE_DIR}/initora.log"
+  if [[ ${#files[@]} -eq 0 && -s "$legacy" ]]; then
+    files=("$legacy")
+  fi
+
+  if [[ ${#files[@]} -eq 0 ]]; then
+    echo "No logs yet. They are created by install, update and uninstall."
+    return 0
+  fi
+
+  if [[ "$list" == "true" ]]; then
+    local i name
+    printf "  %-3s  %-19s  %-10s  %s\n" "#" "DATE" "COMMAND" "FILE"
+    for i in "${!files[@]}"; do
+      name=$(basename "${files[i]}" .log)
+      if [[ "$name" =~ ^([0-9]{4})([0-9]{2})([0-9]{2})-([0-9]{2})([0-9]{2})([0-9]{2})-([a-z]+)- ]]; then
+        printf "  %-3s  %s-%s-%s %s:%s:%s  %-10s  %s\n" "$((i + 1))" \
+          "${BASH_REMATCH[@]:1:7}" "${files[i]}"
+      else
+        printf "  %-3s  %-19s  %-10s  %s\n" "$((i + 1))" "-" "-" "${files[i]}"
+      fi
+    done
+    return 0
+  fi
+
+  index="${index:-1}"
+  if (( index > ${#files[@]} )); then
+    log_error "Log #${index} does not exist (${#files[@]} available, see 'initora log --list')."
+    exit 1
+  fi
+
+  local file="${files[index - 1]}"
+
+  if [[ "$follow" == "true" ]]; then
+    tail -n 50 -f "$file"
+  elif [[ -t 1 ]] && has_cmd less; then
+    less +G "$file"
+  else
+    cat "$file"
+  fi
+}
+
+# =============================================================================
+# doctor -- read-only health check (no sudo, no network)
+# =============================================================================
+
+_cmd_doctor() {
+  _expect_no_args doctor "$@"
+
+  local errors=0 warnings=0
+  _doc_warn() { log_warn "$*"; warnings=$((warnings + 1)); }
+  _doc_fail() { log_error "$*"; errors=$((errors + 1)); }
+
+  log_section "initora doctor (v${SCRIPT_VERSION})"
+
+  step "System"
+  local fedora_ver=""
+  if [[ -f /etc/fedora-release ]]; then
+    fedora_ver=$(rpm -E %fedora 2>/dev/null || true)
+  fi
+  if [[ "$fedora_ver" =~ ^[0-9]+$ ]] && (( fedora_ver >= 40 )); then
+    ok "Fedora ${fedora_ver}"
+  else
+    _doc_warn "initora targets Fedora 40+ (detected: ${fedora_ver:-not Fedora})"
+  fi
+
+  if [[ "$(uname -m)" == "x86_64" ]]; then
+    ok "Architecture x86_64"
+  else
+    _doc_warn "Unsupported architecture: $(uname -m)"
+  fi
+
+  if [[ $EUID -eq 0 ]]; then
+    _doc_warn "Running as root; run initora as your regular user"
+  else
+    ok "Running as user ${SETUP_USER}"
+  fi
+
+  step "Installation"
+  local revision
+  if revision=$(git -C "$SCRIPT_DIR" rev-parse --short HEAD 2>/dev/null); then
+    ok "Repository ${SCRIPT_DIR} (revision ${revision})"
+  else
+    _doc_fail "Not a git repository: ${SCRIPT_DIR} -- re-run bootstrap.sh"
+  fi
+
+  if [[ ! -e "$BIN_PATH" ]]; then
+    _doc_fail "Command link missing: ${BIN_PATH} -- re-run bootstrap.sh"
+  elif [[ "$(readlink -f "$BIN_PATH")" != "$(readlink -f "${SCRIPT_DIR}/initora")" ]]; then
+    _doc_warn "${BIN_PATH} points outside ${SCRIPT_DIR}"
+  else
+    ok "Command link ${BIN_PATH}"
+  fi
+
+  if [[ ":${PATH}:" == *":${BIN_DIR}:"* ]]; then
+    ok "${BIN_DIR} is in PATH"
+  else
+    _doc_warn "${BIN_DIR} is not in PATH"
+  fi
+
+  if [[ -f "$USER_CONFIG" ]]; then
+    ok "User config ${USER_CONFIG}"
+  else
+    _doc_warn "No user config yet; create it with 'initora config'"
+  fi
+
+  if [[ ! -f "$COMPLETION_FILE" ]]; then
+    _doc_warn "Bash completion not installed -- run 'initora update'"
+  elif ! cmp -s "$COMPLETION_FILE" "${SCRIPT_DIR}/completions/initora-completion.bash"; then
+    _doc_warn "Bash completion is outdated -- run 'initora update'"
+  else
+    ok "Bash completion up to date"
+  fi
+
+  if [[ -f "$DESKTOP_FILE" ]]; then
+    ok "GNOME menu entry"
+  else
+    _doc_warn "GNOME menu entry missing -- re-run bootstrap.sh"
+  fi
+
+  step "Dependencies"
+  local dep
+  for dep in git curl; do
+    if has_cmd "$dep"; then ok "$dep"; else _doc_fail "Missing required command: $dep"; fi
+  done
+  for dep in jq gum less; do
+    if has_cmd "$dep"; then ok "$dep"; else _doc_warn "Missing recommended command: $dep"; fi
+  done
+
+  step "Migrations"
+  local file id pending=0
+  while IFS= read -r -d '' file; do
+    id="$(basename "$file" .sh)"
+    grep -qxF "$id" "$MIGRATIONS_STATE_FILE" 2>/dev/null || pending=$((pending + 1))
+  done < <(find "$MIGRATIONS_DIR" -maxdepth 1 -name "*.sh" -print0 2>/dev/null)
+
+  if (( pending == 0 )); then
+    ok "No pending migrations"
+  else
+    _doc_warn "${pending} pending migration(s) -- run 'initora update'"
+  fi
+
+  echo ""
+  if (( errors > 0 )); then
+    log_error "${errors} error(s), ${warnings} warning(s)"
+    exit 1
+  fi
+  log_success "No errors, ${warnings} warning(s)"
 }
 
 # =============================================================================
 # Interactive menu -- gum (primary), select built-in (fallback)
 # =============================================================================
 
+# Both menus print the chosen module ids (or "all") to stdout
 _menu_gum() {
-  local sorted_keys
-  mapfile -t sorted_keys < <(printf '%s\n' "${!MODULE_FILES[@]}" | sort)
-
-  # Build display labels (format matches MODULE_NAMES: "NN -- name")
-  local labels=()
-  labels+=("all  --  Run ALL modules")
-  for num in "${sorted_keys[@]}"; do
-    labels+=("${MODULE_NAMES[$num]}")
+  local labels=("all  --  Run ALL modules")
+  local num
+  for num in $(_sorted_module_ids); do
+    labels+=("${MODULE_NAMES[$num]}  (${MODULE_DESCRIPTIONS[$num]})")
   done
 
   local chosen
@@ -528,75 +876,80 @@ _menu_gum() {
     printf '%s\n' "${labels[@]}" \
     | gum choose \
         --no-limit \
-        --header "  initora v${SCRIPT_VERSION} — select modules to run" \
+        --header "  initora v${SCRIPT_VERSION} — space selects, enter confirms, esc cancels" \
         --header.foreground="12" \
         --selected.foreground="10" \
         --cursor.foreground="14"
-  ) || { echo "Cancelled."; exit 0; }
+  ) || return 0
 
-  [[ -z "$chosen" ]] && { echo "No modules selected. Exiting."; exit 0; }
+  [[ -n "$chosen" ]] || return 0
 
   # If "all" appears anywhere in the selection, run everything
-  if echo "$chosen" | grep -q "^all"; then
-    _run_all_modules
-    return
+  if grep -q "^all" <<< "$chosen"; then
+    echo "all"
+    return 0
   fi
 
-  # Parse numeric keys from labels ("NN -- name" -> "NN")
-  local sorted_chosen
-  mapfile -t sorted_chosen < <(echo "$chosen" | sort)
-  for line in "${sorted_chosen[@]}"; do
-    [[ -z "$line" ]] && continue
-    local num
-    num="${line%% --*}"
-    num="${num// /}"  # trim whitespace
-    _run_module "$num"
-  done
+  # "NN -- name  (description)" -> "NN"
+  sed 's/ --.*//' <<< "$chosen" | sort
 }
 
-
 _menu_select() {
-  echo ""
-  echo "  initora v${SCRIPT_VERSION}"
-  echo "  Fedora Workstation Bootstrap for Developers"
-  echo ""
+  {
+    echo ""
+    echo "  initora v${SCRIPT_VERSION}"
+    echo "  Fedora Workstation Bootstrap for Developers"
+    echo ""
+  } >&2
 
-  local sorted_keys
-  mapfile -t sorted_keys < <(printf '%s\n' "${!MODULE_FILES[@]}" | sort)
-
-  local menu_items=("all: Run ALL modules")
-  for num in "${sorted_keys[@]}"; do
+  local menu_items=("all -- Run ALL modules")
+  local num
+  for num in $(_sorted_module_ids); do
     menu_items+=("${MODULE_NAMES[$num]}")
   done
-  menu_items+=("exit: Exit without changes")
+  menu_items+=("exit -- Exit without changes")
 
+  local choice
   PS3=$'\nChoose an option: '
   select choice in "${menu_items[@]}"; do
     case "$choice" in
-      "all: Run ALL modules")
-        _run_all_modules
-        break ;;
-      "exit: Exit without changes")
-        echo "Exiting."
-        exit 0 ;;
+      "") echo "Invalid option. Please try again." >&2 ;;
+      exit*) return 0 ;;
       *)
-        if [[ -n "$choice" ]]; then
-          local num="${choice%% --*}"
-          _run_module "$num"
-          break
-        else
-          echo "Invalid option. Please try again."
-        fi ;;
+        echo "${choice%% --*}"
+        return 0 ;;
     esac
   done
 }
 
-_show_menu() {
-  if has_cmd gum; then
-    _menu_gum
-  else
-    _menu_select
+_cmd_menu() {
+  if [[ ! -t 0 || ! -t 1 ]]; then
+    _cmd_help >&2
+    exit 2
   fi
+
+  _print_banner
+
+  local chosen
+  if has_cmd gum; then
+    chosen=$(_menu_gum)
+  else
+    chosen=$(_menu_select)
+  fi
+
+  if [[ -z "$chosen" ]]; then
+    echo "No modules selected. Nothing was changed."
+    return 0
+  fi
+
+  local ids
+  if [[ "$chosen" == "all" ]]; then
+    mapfile -t ids < <(_sorted_module_ids)
+  else
+    mapfile -t ids <<< "$chosen"
+  fi
+
+  _run_modules "${ids[@]}"
 }
 
 # =============================================================================
@@ -632,7 +985,9 @@ _preflight_check() {
 # =============================================================================
 
 _print_banner() {
-  clear
+  # Decorative only: skipped when output is piped or redirected
+  [[ -t 1 ]] || return 0
+  clear 2>/dev/null || true
   echo ""
   echo -e "${CLR_BOLD}${CLR_CYAN}  ██╗███╗   ██╗██╗████████╗ ██████╗ ██████╗  █████╗ ${CLR_RESET}"
   echo -e "${CLR_BOLD}${CLR_CYAN}  ██║████╗  ██║██║╚══██╔══╝██╔═══██╗██╔══██╗██╔══██╗${CLR_RESET}"
@@ -646,132 +1001,232 @@ _print_banner() {
 }
 
 # =============================================================================
-# Uninstall initora
+# uninstall
 # =============================================================================
 
+_refresh_completion() {
+  local source_file="${SCRIPT_DIR}/completions/initora-completion.bash"
+  [[ -f "$source_file" ]] || return 0
+
+  mkdir -p "$(dirname "$COMPLETION_FILE")"
+  cp -f "$source_file" "$COMPLETION_FILE"
+}
+
 _cmd_uninstall() {
+  local assume_yes=false
+
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      -y|--yes) assume_yes=true ;;
+      *) _usage_error uninstall "Unknown uninstall option: $1" ;;
+    esac
+    shift
+  done
+
   log_section "Uninstalling initora"
 
-  log_warn "This will remove the initora binary, configuration, cache, and shell aliases."
+  log_warn "This removes the initora command, completion, menu entry, configuration, cache, logs and installation directory."
+  log_info "Installed packages and system settings are not reverted."
 
-  if ! ask_yes_no "Are you sure you want to proceed with uninstallation?" "n"; then
-    log_info "Uninstallation aborted."
-    exit 0
+  if [[ "$assume_yes" == "false" ]]; then
+    [[ -t 0 ]] || _usage_error uninstall "No terminal to confirm. Use --yes."
+
+    if ! ask_yes_no "Are you sure you want to proceed with uninstallation?" "n"; then
+      log_info "Uninstallation aborted."
+      return 0
+    fi
   fi
 
-  # ---------------------------------------------------------------------------
-  # Remove binary
-  # ---------------------------------------------------------------------------
+  local path
+  for path in "$BIN_PATH" "$COMPLETION_FILE" "$DESKTOP_FILE"; do
+    if [[ -L "$path" || -f "$path" ]]; then
+      rm -f "$path"
+      ok "Removed: $path"
+    fi
+  done
 
-  log_info "Removing binary..."
-
-  if [[ -L "$BIN_PATH" || -f "$BIN_PATH" ]]; then
-    rm -f "$BIN_PATH"
-    ok "Binary removed: $BIN_PATH"
-  else
-    log_info "Binary already removed."
+  if has_cmd update-desktop-database; then
+    update-desktop-database "$(dirname "$DESKTOP_FILE")" &>/dev/null || true
   fi
 
-  # ---------------------------------------------------------------------------
-  # Remove configuration
-  # ---------------------------------------------------------------------------
-
-  log_info "Removing configuration..."
-
-  if [[ -d "$CONFIG_DIR" ]]; then
-    rm -rf "$CONFIG_DIR"
-    ok "Configuration removed: $CONFIG_DIR"
-  else
-    log_info "Configuration already removed."
-  fi
-
-  # ---------------------------------------------------------------------------
-  # Remove cache/logs
-  # IMPORTANT:
-  # After this point DO NOT use file logger anymore.
-  # ---------------------------------------------------------------------------
-
-  local cache_dir="${SETUP_HOME}/.cache/initora"
-
-  log_info "Removing cache and logs..."
-
-  if [[ -d "$cache_dir" ]]; then
-    rm -rf "$cache_dir"
-  fi
-
-  # From here forward:
-  # - avoid log_info / ok / log_warn
-  # - use echo only
-
-  echo -e "${CLR_BOLD}${CLR_GREEN}✔ Cache removed: $cache_dir${CLR_RESET}"
-
-  # ---------------------------------------------------------------------------
-  # Remove installation directory
-  # ---------------------------------------------------------------------------
-
-  if [[ -d "$SCRIPT_DIR" ]]; then
-    rm -rf "$SCRIPT_DIR"
-
-    echo -e "${CLR_BOLD}${CLR_GREEN}✔ Installation directory removed:${CLR_RESET} $SCRIPT_DIR"
-  fi
-
-  # ---------------------------------------------------------------------------
-  # Final message
-  # ---------------------------------------------------------------------------
+  # Fixed paths on purpose: never delete a directory redirected in the config
+  for path in "${SETUP_HOME}/.config/initora" "${SETUP_HOME}/.cache/initora" "$SCRIPT_DIR"; do
+    if [[ -d "$path" ]]; then
+      rm -rf "$path"
+      ok "Removed: $path"
+    fi
+  done
 
   echo ""
-  echo -e "${CLR_BOLD}${CLR_GREEN}initora has been successfully uninstalled.${CLR_RESET}"
-  echo -e "Please restart your terminal or run 'source ~/.bashrc' to apply changes."
-  echo ""
-
-  # IMPORTANT:
-  # Exit immediately because runtime files were deleted.
-  exit 0
+  log_success "initora has been uninstalled. Open a new terminal to finish."
 }
 
 # =============================================================================
-# Help
+# Help and version
 # =============================================================================
 
-_show_help() {
-  cat << HELPEOF
+_cmd_version() {
+  _expect_no_args version "$@"
+  echo "initora v${SCRIPT_VERSION}"
+}
+
+_cmd_help() {
+  [[ $# -le 1 ]] || _usage_error help "'help' takes a single command name."
+
+  case "${1:-}" in
+    "")
+      cat << HELPEOF
 initora v${SCRIPT_VERSION} -- Fedora Workstation Bootstrap for Developers
 
 Usage:
-  initora                      Interactive menu
+  initora [command] [options]
 
-  initora install              Run all modules in sequence
-  initora install --all        Run all modules (explicit)
-  initora -ia                  Run all modules (short form)
+Commands:
+  (none)                 Interactive module menu
+  install [module...]    Run modules (asks before running all of them)
+  list                   List available modules
+  doctor                 Check the local installation (read-only)
+  update                 Self-update and apply migrations
+  config                 Open the user config in your editor
+  log [N]                View execution logs
+  uninstall              Remove initora
+  help [command]         Show help for a command
+  version                Show the version
 
-  initora install -m <id>      Run a specific module (by number or name)
-  initora install --module <id>
-  initora -i -m <id>
-
-  initora list                 List available modules
-  initora update               Self-update from remote repository
-  initora uninstall            Completely remove initora from the system
-  initora config               Open user config in \$EDITOR
-  initora log                  View execution logs (interactive)
-  initora --help               Show this help
-
-Module identifier accepts:
-  Number      initora install -m 30
-  Name        initora install -m desktop
-  Full name   initora install -m 30-desktop
+Shortcuts:
+  -i                     Same as 'install'
+  -ia                    Same as 'install --all' (no questions)
+  -h, --help             Same as 'help'; also works after any command
+  -V, --version          Same as 'version'
 
 Examples:
-  initora
-  initora install
-  initora -ia
-  initora install -m 30
-  initora install --module desktop
-  initora -i -m dev-tools
-  initora list
-  initora update
-  initora config
-  initora log
+  initora install dev-tools            Run one module
+  initora install 20 30                Run several modules
+  initora -ia                          Full setup
+  initora log --list                   Show recent runs
+
+Run 'initora help <command>' for details.
 HELPEOF
+      ;;
+    install|-i|-ia)
+      cat << HELPEOF
+Usage:
+  initora install [options] [module...]
+
+Run setup modules. Modules are safe to re-run: what is already in place is
+skipped. Selected modules always run in numeric order, each one once.
+Without modules or options, the full list is shown and confirmation is asked.
+
+Options:
+  -a, --all             Run all modules without asking
+  -m, --module <id>     Module to run; may be repeated
+  -y, --yes             Answer yes to the full-installation confirmation
+
+Module identifiers (separate several with spaces):
+  Number       30
+  Name         desktop
+  Full name    30-desktop
+
+Examples:
+  initora install                      Full setup, after confirmation
+  initora install --all                Full setup, no questions (same as -ia)
+  initora install 20                   Development tools only
+  initora install system desktop       Two modules
+  initora install -m 20 -m 40          Same idea, with flags
+
+Available modules:
+$(_print_modules)
+HELPEOF
+      ;;
+    list)
+      cat << HELPEOF
+Usage:
+  initora list
+
+Show every module with its number, name and description.
+HELPEOF
+      ;;
+    doctor)
+      cat << HELPEOF
+Usage:
+  initora doctor
+
+Check the system, the initora installation, dependencies and pending
+migrations. Changes nothing and needs neither sudo nor network.
+Exits 1 when an error is found; warnings alone exit 0.
+HELPEOF
+      ;;
+    update)
+      cat << HELPEOF
+Usage:
+  initora update
+
+Pull the latest version, apply pending migrations (may ask for sudo) and
+refresh Bash completion. Your config is preserved. If the installation
+directory has local changes, you are asked before they are discarded.
+HELPEOF
+      ;;
+    config)
+      cat << HELPEOF
+Usage:
+  initora config
+
+Open ${USER_CONFIG}
+with \$VISUAL, \$EDITOR, nano or vi, creating it from the defaults if needed.
+
+Example:
+  EDITOR="code --wait" initora config
+HELPEOF
+      ;;
+    log)
+      cat << HELPEOF
+Usage:
+  initora log [N] [-f|--follow]
+  initora log -l|--list
+
+View execution logs. Each install, update and uninstall run has its own file;
+the last ${LOG_KEEP} are kept in ${CACHE_DIR}/logs.
+
+Arguments:
+  N                 Open the N-th most recent log (1 = latest, the default)
+  -f, --follow      Follow the log as it is written
+  -l, --list        List the available logs
+
+Examples:
+  initora log                  Latest run (opens in less; q quits, / searches)
+  initora log 2                The run before it
+  initora log --follow         Watch a running installation from another terminal
+HELPEOF
+      ;;
+    uninstall)
+      cat << HELPEOF
+Usage:
+  initora uninstall [-y|--yes]
+
+Remove the initora command, Bash completion, GNOME menu entry, configuration,
+cache, logs and installation directory. Installed packages and system settings
+are not reverted.
+
+Options:
+  -y, --yes         Do not ask for confirmation
+HELPEOF
+      ;;
+    help|-h|--help)
+      cat << HELPEOF
+Usage:
+  initora help [command]
+HELPEOF
+      ;;
+    version)
+      cat << HELPEOF
+Usage:
+  initora version
+HELPEOF
+      ;;
+    *)
+      _usage_error "" "Unknown command: $1"
+      ;;
+  esac
 }
 
 # =============================================================================
@@ -779,125 +1234,38 @@ HELPEOF
 # =============================================================================
 
 main() {
-  case "${1:-}" in
-    update)
-      _detect_user
-      _cmd_update
-      exit 0
-      ;;
-    uninstall)
-      _detect_user
-      _cmd_uninstall
-      exit 0
-      ;;
-    config)
-      _cmd_config
-      exit 0
-      ;;
-    log)
-      if [[ -f "${LOG_FILE}" ]]; then
-        less +G "${LOG_FILE}"
-      else
-        echo "Log file not found: ${LOG_FILE}"
-        exit 1
-      fi
-      exit 0
-      ;;
-    help|--help|-h)      _show_help
-      exit 0
-      ;;
-    list|--list)
-      _discover_modules
-      echo "Available modules:"
-      local sorted_keys
-      mapfile -t sorted_keys < <(printf '%s\n' "${!MODULE_FILES[@]}" | sort)
-      for num in "${sorted_keys[@]}"; do
-        local base
-        base=$(basename "${MODULE_FILES[$num]}" .sh)
-        printf "  %-6s  %-22s  %s\n" "$num" "$base" "${MODULE_FILES[$num]}"
-      done
-      exit 0
-      ;;
-  esac
-
-  if [[ -z "${INITORA_CHILD:-}" ]]; then
-    _print_banner
-    _preflight_check
-  fi
+  local cmd="${1:-}"
+  [[ $# -eq 0 ]] || shift
 
   _discover_modules
 
-  local cmd="${1:-}"
-  local action=""
-  local module_id=""
-
   case "$cmd" in
-    install|-i)
-      shift
-      while [[ $# -gt 0 ]]; do
-        case "$1" in
-          --all|-a)
-            action="all"
-            shift
-            ;;
-          --module|-m)
-            action="module"
-            module_id="${2:-}"
-            if [[ -z "$module_id" ]]; then
-              log_error "Specify a module: install -m <number|name>"
-              _show_help
-              exit 1
-            fi
-            shift 2
-            ;;
-          *)
-            log_error "Unknown install option: $1"
-            _show_help
-            exit 1
-            ;;
-        esac
+    install|list|doctor|update|config|log|uninstall|version|-i|-ia)
+      local arg
+      for arg in "$@"; do
+        if [[ "$arg" == "-h" || "$arg" == "--help" ]]; then
+          _cmd_help "$cmd"
+          return 0
+        fi
       done
-
-      [[ -z "$action" ]] && action="all"
-
-      case "$action" in
-        all)    _run_all_modules ;;
-        module) _run_module "$module_id" ;;
-      esac
-      ;;
-
-    --all|-ia)
-      _run_all_modules
-      return 0
-      ;;
-    --module)
-      local input="${2:-}"
-      if [[ -z "$input" ]]; then
-        log_error "Specify a module: --module <number|name>"
-        _show_help
-        exit 1
-      fi
-      _run_module "$input"
-      ;;
-
-    "")
-      _show_menu
-      ;;
-
-    *)
-      log_error "Unknown command: $cmd"
-      log_info "Use 'initora --help' for usage information"
-      _show_help
-      exit 1
       ;;
   esac
 
-  echo ""
-  if [[ "${INITORA_CHILD:-}" != "1" ]]; then
-    echo ""
-    log_success "initora done. Log saved to: ${LOG_FILE}"
-    echo ""
-  fi
+  case "$cmd" in
+    "")                    _cmd_menu ;;
+    install|-i)            _cmd_install "$@" ;;
+    -ia)                   _cmd_install --all "$@" ;;
+    list)                  _cmd_list "$@" ;;
+    doctor)                _cmd_doctor "$@" ;;
+    update)                _cmd_update "$@" ;;
+    config)                _cmd_config "$@" ;;
+    log)                   _cmd_log "$@" ;;
+    uninstall)             _cmd_uninstall "$@" ;;
+    help|-h|--help)        _cmd_help "$@" ;;
+    version|-V|--version)  _cmd_version "$@" ;;
+    *)                     _usage_error "" "Unknown command: $cmd" ;;
+  esac
 }
 
-main "$@"
+# Keep both on one line: update and uninstall replace this file while it runs
+main "$@"; exit

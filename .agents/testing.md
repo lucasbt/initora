@@ -30,9 +30,10 @@ actionlint .github/workflows/*.yml
 Runs in a `fedora:latest` container as a non-root user:
 
 - copies the repository to `~/.local/share/initora`
-- runs `initora --help` and checks that `-ia` is documented
-- runs `initora list`
-- verifies that `initora install -m 20,30` is rejected
+- checks `--help`, `--version`, per-command help, and `list`
+- verifies exit code `2` for unknown commands, removed shortcuts, unknown or
+  comma-separated modules, and `install`/`uninstall` without confirmation
+- verifies that read-only commands keep the existing log
 
 This job intentionally does not execute modules, because they install
 packages and modify the system.
@@ -54,25 +55,34 @@ actionlint .github/workflows/*.yml
 ### CLI behavior
 
 ```bash
-# Help includes -ia and no comma-separated examples
+# Help and per-command help
 initora --help
+initora help install
 
-# Module discovery
+# Read-only checks
 initora list
+initora doctor
+initora log --list
 
-# Comma-separated IDs must fail before any sudo/module execution
-initora install -m 20,30; echo "exit=$?"   # expected non-zero
+# Usage errors must fail with exit 2 before any sudo/module execution
+initora install -m 20,30; echo "exit=$?"
+initora install </dev/null; echo "exit=$?"
 
 # Full install (destructive; use a VM)
 initora -ia
 ```
+
+To exercise the CLI without touching the machine, copy the repository to
+`<tmp>/.local/share/initora`, set `SETUP_USER="$USER"` and `SETUP_HOME=<tmp>`,
+replace the modules with fake ones, and put a stub `sudo` first in `PATH`.
 
 ### Shell completion
 
 ```bash
 source completions/initora-completion.bash
 initora <TAB>
-initora install -m <TAB>
+initora install <TAB>
+initora log --<TAB>
 ```
 
 ## Fedora VM checklist
@@ -93,7 +103,7 @@ before running.
    Verify:
    - no unexpected `chown` of the home directory
    - no `dnf autoremove` during cleanup
-   - `~/.cache/initora` contains only `*.log` after success
+   - `~/.cache/initora` contains only `logs/` and `*.log` after success
    - journald limits: `systemctl show systemd-journald -p SystemMaxUse`
    - sysctl: `sysctl vm.swappiness fs.inotify.max_user_watches`
 3. **Idempotency**
