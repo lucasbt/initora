@@ -198,6 +198,14 @@ section h3 {
     background-clip: text;
 }
 
+section h3 .icon {
+    width: 0.85em;
+    height: 0.85em;
+    margin-right: 0.45em;
+    vertical-align: -0.06em;
+    color: var(--primary-light);
+}
+
 /* Hero Section */
 .hero {
     background:

@@ -12,7 +12,7 @@
 
     <meta name="description" content="Modular Bash toolkit that turns a fresh Fedora Workstation into a development environment.">
 
-    <link rel="stylesheet" href="styles.css?v=4">
+    <link rel="stylesheet" href="styles.css?v=5">
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
@@ -78,7 +78,7 @@
                 "features.f7.desc": "GNOME dark mode, fixed workspaces, a configured Ptyxis terminal, and developer fonts.",
                 "features.f8.title": "Friendly CLI",
                 "features.f8.desc": "Interactive menu, Bash tab-completion, health check, per-run logs, and a GNOME menu entry.",
-                "features.title": "✨ Key Features",
+                "features.title": "Key Features",
                 "requirements.system.i1": "Fedora Workstation 40 or newer (developed against Fedora 44)",
                 "requirements.system.i2": "<code>x86_64</code> only",
                 "requirements.system.i3": "At least 16 GiB of RAM and an NVMe SSD",
@@ -89,7 +89,7 @@
                 "requirements.gpu.i4": "With Secure Boot enabled, enroll the akmods key (<code>sudo mokutil --import /etc/pki/akmods/certs/public_key.der</code>) and reboot",
                 "requirements.system.title": "System",
                 "requirements.gpu.title": "Graphics",
-                "requirements.title": "🧰 Requirements",
+                "requirements.title": "Requirements",
                 "install.step1": "Check that the installation is healthy.",
                 "install.step2": "Choose what gets installed.",
                 "install.step3": "See the available modules.",
@@ -101,7 +101,7 @@
                 "install.manual.desc": "If you prefer to inspect the code before running it:",
                 "install.note": "The bootstrap asks before installing missing dependencies (<code>git</code>, <code>curl</code>, <code>gum</code>, <code>bash-completion</code>). It only installs initora: modules run when you ask for them.",
                 "install.steps.title": "First steps",
-                "install.title": "⚡️ Quick Start",
+                "install.title": "Quick Start",
                 "modules.m00.title": "System Base",
                 "modules.m00.desc": "DNF, repositories, drivers, multimedia, and system update.",
                 "modules.m00.i1": "Tunes DNF: parallel downloads, <code>fastestmirror</code>, no weak dependencies",
@@ -142,7 +142,7 @@
                 "modules.m40.i2": "Higher <code>inotify</code> limits for editors and build tools",
                 "modules.m40.i3": "TCP Fast Open and larger network backlogs for container workloads",
                 "modules.m40.i4": "systemd journal limited to 1 GB and 10 files",
-                "modules.title": "🔧 Modules",
+                "modules.title": "Modules",
                 "modules.intro": "Select a module to see what it does.",
                 "source.script": "Official installer",
                 "source.binary": "Official binary",
@@ -158,7 +158,7 @@
                 "apps.terminal": "Terminal Utilities",
                 "apps.fonts": "Fonts and Icons",
                 "apps.note": "Highlights only. The full RPM and Flatpak lists are in <a href=\"https://github.com/lucasbt/initora/tree/main/data\" target=\"_blank\" rel=\"noopener\">data/</a>.",
-                "apps.title": "📦 What Gets Installed",
+                "apps.title": "What Gets Installed",
                 "cli.change.yes": "Yes",
                 "cli.change.no": "No",
                 "cli.change.after": "After selection",
@@ -183,7 +183,7 @@
                 "cli.notes.i2": "Modules run in numeric order, each one once. Arguments are validated before <code>sudo</code> is requested.",
                 "cli.notes.i3": "Exit codes: <code>0</code> success, <code>1</code> failure, <code>2</code> usage error.",
                 "cli.notes.i4": "Colors are disabled without a terminal or when <code>NO_COLOR</code> is set.",
-                "cli.title": "💻 Command Line",
+                "cli.title": "Command Line",
                 "config.t1": "Codecs, FFmpeg, and graphics drivers",
                 "config.t2": "Firmware updates",
                 "config.t3": "NVIDIA driver",
@@ -212,7 +212,7 @@
                 "config.custom.i7": "Changes to files inside the installation directory are discarded by <code>initora update</code> (it asks first). Keep lasting changes in a fork.",
                 "config.custom.title": "Customization",
                 "config.btn": "Full Documentation",
-                "config.title": "⚙️ Configuration",
+                "config.title": "Configuration",
                 "safety.protects.i1": "Modules are safe to re-run and skip what is already installed",
                 "safety.protects.i2": "Your initora config is never overwritten; VS Code <code>settings.json</code> is created only when missing",
                 "safety.protects.i3": "<code>dnf.conf</code> is backed up before changes",
@@ -226,7 +226,7 @@
                 "safety.know.i5": "<code>initora uninstall</code> removes initora, not the installed packages or system changes",
                 "safety.protects.title": "How it protects your system",
                 "safety.know.title": "Know before you run",
-                "safety.title": "🔐 Safety and Behavior",
+                "safety.title": "Safety and Behavior",
                 "contributing.step1": "<strong>Fork</strong> the project.",
                 "contributing.step2": "Create a branch from an up-to-date <code>main</code> (<code>git checkout -b feature/amazing-feature</code>).",
                 "contributing.step3": "Commit with <strong>Conventional Commits</strong> (<code>git commit -m 'feat: add amazing feature'</code>).",
@@ -239,7 +239,7 @@
                 "contributing.steps.title": "How to contribute",
                 "contributing.guidelines.title": "Guidelines",
                 "contributing.btn": "Read the Contributing Guide",
-                "contributing.title": "💪🏼 Contribute",
+                "contributing.title": "Contribute",
                 "contributing.intro": "Contributions are what make the open-source community an amazing place to learn, inspire, and create. All help is welcome!",
                 "cta.title": "Ready to transform your Fedora?",
                 "cta.desc": "One command installs initora; you choose which modules run.",
@@ -279,7 +279,7 @@
                 "features.f7.desc": "Modo escuro no GNOME, workspaces fixos, terminal Ptyxis configurado e fontes para código.",
                 "features.f8.title": "CLI Amigável",
                 "features.f8.desc": "Menu interativo, autocompletar no Bash, diagnóstico, logs por execução e atalho no menu do GNOME.",
-                "features.title": "✨ Principais Características",
+                "features.title": "Principais Características",
                 "requirements.system.i1": "Fedora Workstation 40 ou mais recente (desenvolvido no Fedora 44)",
                 "requirements.system.i2": "Somente <code>x86_64</code>",
                 "requirements.system.i3": "No mínimo 16 GiB de RAM e SSD NVMe",
@@ -290,7 +290,7 @@
                 "requirements.gpu.i4": "Com Secure Boot ativo, registre a chave do akmods (<code>sudo mokutil --import /etc/pki/akmods/certs/public_key.der</code>) e reinicie",
                 "requirements.system.title": "Sistema",
                 "requirements.gpu.title": "Placa de vídeo",
-                "requirements.title": "🧰 Requisitos",
+                "requirements.title": "Requisitos",
                 "install.step1": "Confira se a instalação está saudável.",
                 "install.step2": "Escolha o que será instalado.",
                 "install.step3": "Veja os módulos disponíveis.",
@@ -302,7 +302,7 @@
                 "install.manual.desc": "Se preferir inspecionar o código antes de executar:",
                 "install.note": "O bootstrap pergunta antes de instalar dependências ausentes (<code>git</code>, <code>curl</code>, <code>gum</code>, <code>bash-completion</code>). Ele apenas instala o initora: os módulos rodam quando você pedir.",
                 "install.steps.title": "Primeiros passos",
-                "install.title": "⚡️ Início Rápido",
+                "install.title": "Início Rápido",
                 "modules.m00.title": "Base do Sistema",
                 "modules.m00.desc": "DNF, repositórios, drivers, multimídia e atualização do sistema.",
                 "modules.m00.i1": "Ajusta o DNF: downloads paralelos, <code>fastestmirror</code>, sem dependências fracas",
@@ -343,7 +343,7 @@
                 "modules.m40.i2": "Limites maiores de <code>inotify</code> para editores e ferramentas de build",
                 "modules.m40.i3": "TCP Fast Open e filas de rede maiores para cargas com containers",
                 "modules.m40.i4": "Journal do systemd limitado a 1 GB e 10 arquivos",
-                "modules.title": "🔧 Módulos",
+                "modules.title": "Módulos",
                 "modules.intro": "Selecione um módulo para ver o que ele faz.",
                 "source.script": "Instalador oficial",
                 "source.binary": "Binário oficial",
@@ -359,7 +359,7 @@
                 "apps.terminal": "Utilitários de Terminal",
                 "apps.fonts": "Fontes e Ícones",
                 "apps.note": "Apenas os destaques. As listas completas de RPM e Flatpak estão em <a href=\"https://github.com/lucasbt/initora/tree/main/data\" target=\"_blank\" rel=\"noopener\">data/</a>.",
-                "apps.title": "📦 O Que É Instalado",
+                "apps.title": "O Que É Instalado",
                 "cli.change.yes": "Sim",
                 "cli.change.no": "Não",
                 "cli.change.after": "Após a seleção",
@@ -384,7 +384,7 @@
                 "cli.notes.i2": "Os módulos rodam em ordem numérica, uma vez cada. Os argumentos são validados antes de pedir <code>sudo</code>.",
                 "cli.notes.i3": "Códigos de saída: <code>0</code> sucesso, <code>1</code> falha, <code>2</code> erro de uso.",
                 "cli.notes.i4": "As cores são desativadas sem terminal ou quando <code>NO_COLOR</code> está definida.",
-                "cli.title": "💻 Linha de Comando",
+                "cli.title": "Linha de Comando",
                 "config.t1": "Codecs, FFmpeg e drivers de vídeo",
                 "config.t2": "Atualização de firmware",
                 "config.t3": "Driver NVIDIA",
@@ -413,7 +413,7 @@
                 "config.custom.i7": "Alterações em arquivos do diretório de instalação são descartadas pelo <code>initora update</code> (ele pergunta antes). Mantenha mudanças permanentes em um fork.",
                 "config.custom.title": "Customização",
                 "config.btn": "Documentação Completa",
-                "config.title": "⚙️ Configuração",
+                "config.title": "Configuração",
                 "safety.protects.i1": "Os módulos podem ser reexecutados com segurança e pulam o que já está instalado",
                 "safety.protects.i2": "Sua configuração do initora nunca é sobrescrita; o <code>settings.json</code> do VS Code só é criado se não existir",
                 "safety.protects.i3": "O <code>dnf.conf</code> ganha backup antes de ser alterado",
@@ -427,7 +427,7 @@
                 "safety.know.i5": "<code>initora uninstall</code> remove o initora, não os pacotes instalados nem as mudanças no sistema",
                 "safety.protects.title": "Como protege seu sistema",
                 "safety.know.title": "Saiba antes de executar",
-                "safety.title": "🔐 Segurança e Comportamento",
+                "safety.title": "Segurança e Comportamento",
                 "contributing.step1": "Faça um <strong>fork</strong> do projeto.",
                 "contributing.step2": "Crie uma branch a partir da <code>main</code> atualizada (<code>git checkout -b feature/minha-feature</code>).",
                 "contributing.step3": "Faça commits no padrão <strong>Conventional Commits</strong> (<code>git commit -m 'feat: adiciona minha feature'</code>).",
@@ -440,7 +440,7 @@
                 "contributing.steps.title": "Como contribuir",
                 "contributing.guidelines.title": "Diretrizes",
                 "contributing.btn": "Ler o Guia de Contribuição",
-                "contributing.title": "💪🏼 Contribua",
+                "contributing.title": "Contribua",
                 "contributing.intro": "Contribuições são o que fazem da comunidade open source um lugar incrível para aprender, inspirar e criar. Toda ajuda é bem-vinda!",
                 "cta.title": "Pronto para transformar seu Fedora?",
                 "cta.desc": "Um comando instala o initora; você escolhe quais módulos executar.",
@@ -540,7 +540,7 @@
 
         <section id="features" class="features alt">
             <div class="container">
-                <h3 data-i18n="features.title">✨ Key Features</h3>
+                <h3><svg class="icon" viewBox="0 0 576 512" aria-hidden="true"><path fill="currentColor" d="M309.5-18.9c-4.1-8-12.4-13.1-21.4-13.1s-17.3 5.1-21.4 13.1L193.1 125.3 33.2 150.7c-8.9 1.4-16.3 7.7-19.1 16.3s-.5 18 5.8 24.4l114.4 114.5-25.2 159.9c-1.4 8.9 2.3 17.9 9.6 23.2s16.9 6.1 25 2L288.1 417.6 432.4 491c8 4.1 17.7 3.3 25-2s11-14.2 9.6-23.2L441.7 305.9 556.1 191.4c6.4-6.4 8.6-15.8 5.8-24.4s-10.1-14.9-19.1-16.3L383 125.3 309.5-18.9z"/></svg><span data-i18n="features.title">Key Features</span></h3>
                 <div class="features-grid">
                     <div class="feature-card">
                         <div class="feature-icon">🎯</div>
@@ -588,7 +588,7 @@
 
         <section id="requirements" class="requirements">
             <div class="container">
-                <h3 data-i18n="requirements.title">🧰 Requirements</h3>
+                <h3><svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M176 24c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 40c-35.3 0-64 28.7-64 64l-40 0c-13.3 0-24 10.7-24 24s10.7 24 24 24l40 0 0 56-40 0c-13.3 0-24 10.7-24 24s10.7 24 24 24l40 0 0 56-40 0c-13.3 0-24 10.7-24 24s10.7 24 24 24l40 0c0 35.3 28.7 64 64 64l0 40c0 13.3 10.7 24 24 24s24-10.7 24-24l0-40 56 0 0 40c0 13.3 10.7 24 24 24s24-10.7 24-24l0-40 56 0 0 40c0 13.3 10.7 24 24 24s24-10.7 24-24l0-40c35.3 0 64-28.7 64-64l40 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-40 0 0-56 40 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-40 0 0-56 40 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-40 0c0-35.3-28.7-64-64-64l0-40c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 40-56 0 0-40c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 40-56 0 0-40zM160 128l192 0c17.7 0 32 14.3 32 32l0 192c0 17.7-14.3 32-32 32l-192 0c-17.7 0-32-14.3-32-32l0-192c0-17.7 14.3-32 32-32zm16 48l0 160 160 0 0-160-160 0z"/></svg><span data-i18n="requirements.title">Requirements</span></h3>
                 <div class="docs-grid">
                     <div class="doc-card">
                         <h4 data-i18n="requirements.system.title">System</h4>
@@ -614,7 +614,7 @@
 
         <section id="install" class="installation">
             <div class="container">
-                <h3 data-i18n="install.title">⚡️ Quick Start</h3>
+                <h3><svg class="icon" viewBox="0 0 448 512" aria-hidden="true"><path fill="currentColor" d="M256 32c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 210.7-41.4-41.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l96 96c12.5 12.5 32.8 12.5 45.3 0l96-96c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 242.7 256 32zM64 320c-35.3 0-64 28.7-64 64l0 32c0 35.3 28.7 64 64 64l320 0c35.3 0 64-28.7 64-64l0-32c0-35.3-28.7-64-64-64l-46.9 0-56.6 56.6c-31.2 31.2-81.9 31.2-113.1 0L110.9 320 64 320zm304 56a24 24 0 1 1 0 48 24 24 0 1 1 0-48z"/></svg><span data-i18n="install.title">Quick Start</span></h3>
                 <div class="install-tabs">
                     <div class="tab-buttons">
                         <button class="tab-btn active" onclick="switchTab(this, &#39;tab-quick&#39;)" type="button" data-i18n="install.tab.quick">One-Line Install</button>
@@ -670,7 +670,7 @@ bash bootstrap.sh</code></pre>
 
         <section id="modules" class="modules alt">
             <div class="container">
-                <h3 data-i18n="modules.title">🔧 Modules</h3>
+                <h3><svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M284-1.3c-17.3-10-38.7-10-56 0L143.8 47.3c-17.3 10-28 28.5-28 48.5l0 101.9-88.3 51c-17.3 10-28 28.5-28 48.5l0 97.3c0 20 10.7 38.5 28 48.5l84.3 48.6c17.3 10 38.7 10 56 0l88.3-51 88.3 51c17.3 10 38.7 10 56 0L484.5 443c17.3-10 28-28.5 28-48.5l0-97.3c0-20-10.7-38.5-28-48.5l-88.3-51 0-101.9c0-20-10.7-38.5-28-48.5L284-1.3zM232 292.6l0 106.5-88.3 51c-1.2 .7-2.6 1.1-4 1.1l0-105.3 92.3-53.3zm231.4 .6c.7 1.2 1.1 2.6 1.1 4l0 97.3c0 2.9-1.5 5.5-4 6.9l-84.3 48.6c-1.2 .7-2.6 1.1-4 1.1l0-105.3 91.2-52.6zM348.3 95.8l0 101.9-92.3 53.3 0-106.5 91.2-52.6c.7 1.2 1.1 2.6 1.1 4z"/></svg><span data-i18n="modules.title">Modules</span></h3>
                 <p class="section-intro" data-i18n="modules.intro">Select a module to see what it does.</p>
                 <div class="modules-list">
                     <details class="module-item">
@@ -754,7 +754,7 @@ bash bootstrap.sh</code></pre>
 
         <section id="apps" class="apps">
             <div class="container">
-                <h3 data-i18n="apps.title">📦 What Gets Installed</h3>
+                <h3><svg class="icon" viewBox="0 0 640 512" aria-hidden="true"><path fill="currentColor" d="M560.3 237.2c10.4 11.8 28.3 14.4 41.8 5.5 14.7-9.8 18.7-29.7 8.9-44.4l-48-72c-2.8-4.2-6.6-7.7-11.1-10.2L351.4 4.7c-19.3-10.7-42.8-10.7-62.2 0L88.8 116c-5.4 3-9.7 7.4-12.6 12.8L27.7 218.7c-12.6 23.4-3.8 52.5 19.6 65.1l33 17.7 0 53.3c0 23 12.4 44.3 32.4 55.7l176 99.7c19.6 11.1 43.5 11.1 63.1 0l176-99.7c20.1-11.4 32.4-32.6 32.4-55.7l0-117.5zm-240-9.8L170.2 144 320.3 60.6 470.4 144 320.3 227.4zm-41.5 50.2l-21.3 46.2-165.8-88.8 25.4-47.2 161.7 89.8z"/></svg><span data-i18n="apps.title">What Gets Installed</span></h3>
                 <div class="catalog-grid">
                     <div class="doc-card">
                         <h4 data-i18n="apps.runtimes">Languages and Runtimes</h4>
@@ -853,7 +853,7 @@ bash bootstrap.sh</code></pre>
 
         <section id="cli" class="cli alt">
             <div class="container">
-                <h3 data-i18n="cli.title">💻 Command Line</h3>
+                <h3><svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M9.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L146.7 256 9.4 118.6zM224 384l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"/></svg><span data-i18n="cli.title">Command Line</span></h3>
                 <div class="table-wrap">
                     <table>
                         <thead>
@@ -944,7 +944,7 @@ initora install -m 20 -m 40        # the same idea with flags</code></pre>
 
         <section id="config" class="documentation">
             <div class="container">
-                <h3 data-i18n="config.title">⚙️ Configuration</h3>
+                <h3><svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M32 64C14.3 64 0 78.3 0 96s14.3 32 32 32l86.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48L480 128c17.7 0 32-14.3 32-32s-14.3-32-32-32L265.3 64C253 35.7 224.8 16 192 16s-61 19.7-73.3 48L32 64zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32l246.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48l54.7 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-54.7 0c-12.3-28.3-40.5-48-73.3-48s-61 19.7-73.3 48L32 224zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32l54.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48L480 448c17.7 0 32-14.3 32-32s-14.3-32-32-32l-246.7 0c-12.3-28.3-40.5-48-73.3-48s-61 19.7-73.3 48L32 384z"/></svg><span data-i18n="config.title">Configuration</span></h3>
                 <div class="docs-grid">
                     <div class="doc-card">
                         <h4 data-i18n="config.toggles.title">Switches (all enabled by default)</h4>
@@ -990,7 +990,7 @@ initora install -m 20 -m 40        # the same idea with flags</code></pre>
 
         <section id="safety" class="safety alt">
             <div class="container">
-                <h3 data-i18n="safety.title">🔐 Safety and Behavior</h3>
+                <h3><svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M256 0c4.6 0 9.2 1 13.4 2.9L457.8 82.8c22 9.3 38.4 31 38.3 57.2-.5 99.2-41.3 280.7-213.6 363.2-16.7 8-36.1 8-52.8 0-172.4-82.5-213.1-264-213.6-363.2-.1-26.2 16.3-47.9 38.3-57.2L242.7 2.9C246.9 1 251.4 0 256 0zm0 66.8l0 378.1c138-66.8 175.1-214.8 176-303.4l-176-74.6 0 0z"/></svg><span data-i18n="safety.title">Safety and Behavior</span></h3>
                 <div class="docs-grid">
                     <div class="doc-card">
                         <h4 data-i18n="safety.protects.title">How it protects your system</h4>
@@ -1019,7 +1019,7 @@ initora install -m 20 -m 40        # the same idea with flags</code></pre>
 
         <section id="contributing" class="contributing">
             <div class="container">
-                <h3 data-i18n="contributing.title">💪🏼 Contribute</h3>
+                <h3><svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M328 24c0-9.7-5.8-18.5-14.8-22.2S293.9 .2 287 7L231 63c-9.4 9.4-9.4 24.6 0 33.9l56 56c6.9 6.9 17.2 8.9 26.2 5.2S328 145.7 328 136l0-24 24 0c17.7 0 32 14.3 32 32l0 214.7c-28.3 12.3-48 40.5-48 73.3 0 44.2 35.8 80 80 80s80-35.8 80-80c0-32.8-19.7-61-48-73.3L448 144c0-53-43-96-96-96l-24 0 0-24zM72 80a24 24 0 1 1 48 0 24 24 0 1 1 -48 0zm56 73.3c28.3-12.3 48-40.5 48-73.3 0-44.2-35.8-80-80-80S16 35.8 16 80c0 32.8 19.7 61 48 73.3l0 205.3c-28.3 12.3-48 40.5-48 73.3 0 44.2 35.8 80 80 80s80-35.8 80-80c0-32.8-19.7-61-48-73.3l0-205.3zM72 432a24 24 0 1 1 48 0 24 24 0 1 1 -48 0zm344-24a24 24 0 1 1 0 48 24 24 0 1 1 0-48z"/></svg><span data-i18n="contributing.title">Contribute</span></h3>
                 <p class="section-intro" data-i18n="contributing.intro">Contributions are what make the open-source community an amazing place to learn, inspire, and create. All help is welcome!</p>
                 <div class="docs-grid">
                     <div class="doc-card">
