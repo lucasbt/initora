@@ -698,18 +698,64 @@ VSCODE_SETTINGS
 
 _install_kubectl() {
   step "Installing kubectl"
-  if ! command -v kubectl &>/dev/null; then      
-      local ver bin
-      ver=$(curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt)
-      bin="$CACHE_DIR/kubectl"
-      cached_download \
-          "https://storage.googleapis.com/kubernetes-release/release/${ver}/bin/linux/amd64/kubectl" \
-          "$bin"
-      sudo install "$bin" /usr/local/bin/kubectl
-      ok "kubectl installed"
-  else
-      skip "kubectl already installed"
+
+  local target="/usr/local/bin/kubectl"
+  local existing
+  existing=$(command -v kubectl || true)
+
+  # Leave a kubectl from another source (dnf, mise, manual) alone
+  if [[ -n "$existing" && "$existing" != "$target" ]]; then
+    skip "kubectl already provided by $existing"
+    return
   fi
+
+  local ver
+  if ! ver=$(curl -fsSL --max-time 30 https://dl.k8s.io/release/stable.txt) ||
+     [[ ! "$ver" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    if [[ -x "$target" ]]; then
+      log_warn "Could not check the latest kubectl release — keeping the installed one."
+      return
+    fi
+    log_error "Could not resolve the latest kubectl release"
+    return 1
+  fi
+
+  if [[ -x "$target" ]]; then
+    local current
+    current=$("$target" version --client 2>/dev/null |
+      awk '/^Client Version:/ {print $3}') || true
+
+    if version_ge "${current#v}" "${ver#v}"; then
+      skip "kubectl already up to date (${current})"
+      return
+    fi
+    log_info "Updating kubectl: ${current:-unknown} → ${ver}"
+  fi
+
+  local url="https://dl.k8s.io/release/${ver}/bin/linux/amd64/kubectl"
+  local bin="${CACHE_DIR}/kubectl-${ver}"
+  local checksum
+
+  checksum=$(curl -fsSL --max-time 30 "${url}.sha256") || {
+    log_error "Could not download the kubectl checksum"
+    return 1
+  }
+
+  mkdir -p "$CACHE_DIR"
+  cached_download "$url" "$bin" || {
+    log_error "Failed to download kubectl"
+    rm -f "$bin"
+    return 1
+  }
+
+  if ! sha256sum --check --status <<< "${checksum}  ${bin}"; then
+    log_error "kubectl checksum mismatch"
+    rm -f "$bin"
+    return 1
+  fi
+
+  run_as_root install -m 0755 "$bin" "$target"
+  ok "kubectl ${ver} installed"
 }
 
 _install_awscli() {
