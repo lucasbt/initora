@@ -150,7 +150,8 @@ before running.
    flutter --version
    echo "$ANDROID_HOME"
    ```
-   `flutter doctor --android-licenses` must be accepted manually.
+   Before the Android Studio wizard runs, `flutter doctor` reports the Android
+   toolchain as missing; `flutter doctor --android-licenses` is manual.
 9. **Podman**
    ```bash
    systemctl --user status podman.socket

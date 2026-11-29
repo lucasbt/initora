@@ -325,7 +325,8 @@ In both cases, open a new terminal (or `source ~/.local/share/bash-completion/co
 │   ├── 0002-bash-completion.sh
 │   ├── 0003-modern-hardware-cleanup.sh
 │   ├── 0004-mise-runtimes.sh
-│   └── 0005-refresh-completion.sh
+│   ├── 0005-refresh-completion.sh
+│   └── 0006-android-sdk-placeholders.sh
 ├── modules/               # Modular setup scripts
 │   ├── 00-system.sh
 │   └── ...
@@ -412,7 +413,8 @@ Initora is built on a series of specialized scripts located in the `modules/` di
 **Mobile Development:**
 - **KVM/libvirt:** `qemu-kvm`, `libvirt`, `virt-manager`, group setup, and `libvirtd`.
 - **Android Studio:** Latest stable Linux x64 archive from the official download page plus SDK environment variables.
-- **Flutter:** Stable SDK clone with PATH setup; Android licenses are accepted manually with `flutter doctor --android-licenses`.
+- **Flutter:** Stable SDK clone with PATH setup.
+- **Finishing the Android SDK (manual, once):** run `studio` and complete the setup wizard (it installs the SDK in `~/Android/Sdk`), add **Android SDK Command-line Tools** under *SDK Manager → SDK Tools*, then accept the licenses with `flutter doctor --android-licenses`. Until then `flutter doctor` reports the Android toolchain as missing.
 - **NVIDIA emulator alias:** Added only when an NVIDIA GPU is detected.
 
 **Terminals & Shells:**
@@ -421,7 +423,7 @@ Initora is built on a series of specialized scripts located in the `modules/` di
 **Editors:**
 - **Visual Studio Code:**
   - `settings.json` created from [`data/vscode-settings.json`](data/vscode-settings.json) **only when you don't have one**: GitHub Dark Default theme, JetBrains Mono, per-language formatters, 2-space web files, and Podman for containers. To get the template again, remove your `~/.config/Code/User/settings.json` and re-run the module.
-  - When mise has a JDK, the new file also points `java.configuration.runtimes` at `~/.local/share/mise/installs/java/global`, which survives Java upgrades. If the major version changes, update the `name` (`JavaSE-<major>`) in your file. Other runtimes reach VS Code through the `mise activate` block in `.bashrc`; log out and back in after the first run.
+  - When mise has a JDK, the new file also points `java.configuration.runtimes` at `~/.local/share/mise/installs/java/global`, which survives Java upgrades. If the major version changes, update the `name` (`JavaSE-<major>`) in your file. Other runtimes reach VS Code through the `mise activate` block in `.bashrc`; reboot after the first run.
   - **Format on save touches only modified lines** (based on Git), so existing code is not reformatted. Files without source control are not formatted, and Go and Rust are not formatted on save because their formatters don't support ranges. Use `Shift+Alt+F` to format a whole file. Java imports are organized on explicit save (`Ctrl+S`); other organize-imports actions, Java cleanups, and ESLint fixes are manual.
   - To format whole files in one project, add `"editor.formatOnSaveMode": "file"` to its `.vscode/settings.json`.
   - Accessibility sounds are muted and screen-reader support is off. If you need them, remove `accessibility.signals.sounds.volume` and `editor.accessibilitySupport` from your file.
@@ -551,6 +553,7 @@ as applied; on a reinstall they still clean up old leftovers.
 - `0003-modern-hardware-cleanup.sh` — Removes legacy I/O scheduler udev rules, the `fuse-overlayfs` Podman storage override, and obsolete sysctl keys from older hardware tuning.
 - `0004-mise-runtimes.sh` — Removes the old initora-generated SDKMAN, NVM, Go, Rust, and Starship blocks from `.bashrc`.
 - `0005-refresh-completion.sh` — Refreshes Bash completion for the revised CLI.
+- `0006-android-sdk-placeholders.sh` — Removes the empty Android SDK directories created by older versions.
 
 ## 🔍 Logs & Troubleshooting
 
