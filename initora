@@ -839,16 +839,16 @@ _cmd_doctor() {
   done
 
   step "Migrations"
-  local file id pending=0
+  local file id pending_count=0
   while IFS= read -r -d '' file; do
     id="$(basename "$file" .sh)"
-    grep -qxF "$id" "$MIGRATIONS_STATE_FILE" 2>/dev/null || pending=$((pending + 1))
+    grep -qxF "$id" "$MIGRATIONS_STATE_FILE" 2>/dev/null || pending_count=$((pending_count + 1))
   done < <(find "$MIGRATIONS_DIR" -maxdepth 1 -name "*.sh" -print0 2>/dev/null)
 
-  if (( pending == 0 )); then
+  if (( pending_count == 0 )); then
     ok "No pending migrations"
   else
-    _doc_warn "${pending} pending migration(s) -- run 'initora update'"
+    _doc_warn "${pending_count} pending migration(s) -- run 'initora update'"
   fi
 
   echo ""
