@@ -1,0 +1,122 @@
+# Project page (GitHub Pages)
+
+The public page is <https://lucasbt.github.io/initora/>. GitHub Pages serves the
+root of the `gh-pages` branch, so merging into that branch publishes the site.
+
+`gh-pages` shares no files with `main`:
+
+| File | Purpose |
+| :--- | :--- |
+| `index.html` | The whole page, including the EN/PT dictionary and its scripts |
+| `styles.css` | Dark purple theme and responsive rules |
+| `assets/` | Logos, icons, favicon |
+| `_config.yml` | `theme: null`; excludes `AGENTS.md` from the site |
+| `AGENTS.md` | Short pointer to this guide |
+
+## Scope
+
+One static page that tells a visitor what initora does today. The code on `main`
+is the source of truth; the README is a secondary reference.
+
+| Section (`id`) | Content | Check against |
+| :--- | :--- | :--- |
+| hero, `features` | Summary cards | All modules |
+| `requirements` | Fedora version, hardware, GPUs, Secure Boot | `AGENTS.md`, `modules/00-system.sh` |
+| `install` | Bootstrap commands and first steps | `bootstrap.sh` |
+| `modules` | One expandable block per module | `modules/*.sh`, `.agents/modules.md` |
+| `apps` | Highlights by category, with the install source | `modules/10-packages.sh`, `modules/20-dev-tools.sh`, `data/*.list` |
+| `cli` | Commands, module selection, exit codes | `_cmd_help` in `initora` |
+| `config` | `INSTALL_*` switches and data lists | `initora-default.config`, `data/` |
+| `safety` | Guarantees and caveats | `.agents/known-issues.md`, modules |
+| `contributing` | Branch and pull request flow | `CONTRIBUTING.md` |
+
+## When to update
+
+Update the page when a change on `main` alters something it states: a module's
+behavior, an installed tool or its source, a command or option, a switch or its
+default, a requirement, or the contribution flow. Pure refactors, CI changes, and
+internal documentation do not need a page update.
+
+## Content rules
+
+- State only what the code does. Open the installer function before naming a tool
+  or its source (RPM, Flatpak, AppImage, tarball, official installer); a file
+  header comment is not enough.
+- Mark conditional and optional behavior as such (NVIDIA only when detected,
+  wallpapers ask first and default to no).
+- Disclose caveats that affect the user, including `gpgcheck=False`.
+- Do not write the version number or counts that change often, such as the number
+  of packages. Link to the releases page and `data/` instead.
+- The `apps` section lists highlights, not every package.
+
+## Markup, translations, and style
+
+- Plain HTML, CSS, and inline JavaScript. No build step, framework, or new
+  external dependency (Google Fonts is the only one).
+- Translatable text carries `data-i18n="section.key"`. Every key exists in both
+  `translations.en` and `translations.pt`; remove unused keys. `meta.title` and
+  `common.copied` are also read by the scripts.
+- The HTML default text is English and identical to the `en` entry.
+- `applyTranslations` replaces `innerHTML`: keep nested markup such as `<code>`
+  inside both entries, and never put `data-i18n` on an element that contains
+  another one.
+- Commands, package names, and product names are not translated.
+- Use `.alt` for sections with the secondary background. Reuse `.feature-card`,
+  `.doc-card`, `.guidelines-list`, `.code-block`, and `.badge` before adding
+  classes.
+- After changing `styles.css`, increment `styles.css?v=N` in `index.html`.
+
+## Publishing
+
+Page changes use their own pull request, separate from the `main` one:
+
+```bash
+git fetch origin
+git worktree add -b docs/page-<topic> ../initora-pages origin/gh-pages
+cd ../initora-pages
+# edit, validate, commit (docs: ...)
+git push -u origin docs/page-<topic>
+gh pr create --base gh-pages
+```
+
+No workflow, version bump, or release runs for `gh-pages`, so the local checks
+below are the only validation. After the merge, confirm the build and remove the
+worktree:
+
+```bash
+gh api repos/lucasbt/initora/pages/builds/latest --jq '.status'   # built
+git worktree remove ../initora-pages
+```
+
+## Validation
+
+```bash
+python3 -m http.server 8000      # from the gh-pages worktree
+```
+
+Open <http://localhost:8000> and paste this in the browser console. It must print
+three empty lists:
+
+```js
+const doc = new DOMParser().parseFromString(
+  await (await fetch('index.html')).text(), 'text/html');
+const nodes = [...doc.querySelectorAll('[data-i18n]')];
+const used = new Set([...nodes.map(n => n.dataset.i18n), 'meta.title', 'common.copied']);
+const norm = html => {
+  const box = doc.createElement('div');
+  box.innerHTML = html;
+  return box.innerHTML.replace(/\s+/g, ' ').trim();
+};
+console.log({
+  missing: ['en', 'pt'].flatMap(l => [...used].filter(k => !(k in translations[l])).map(k => `${l}:${k}`)),
+  unused: ['en', 'pt'].flatMap(l => Object.keys(translations[l]).filter(k => !used.has(k)).map(k => `${l}:${k}`)),
+  differs: nodes.filter(n => norm(n.innerHTML) !== norm(translations.en[n.dataset.i18n] ?? '')).map(n => n.dataset.i18n),
+});
+```
+
+Then check by hand:
+
+- both languages, at desktop width and about 390 px, with no horizontal page
+  scroll;
+- navigation anchors, install tabs, copy buttons, and the module blocks;
+- no errors in the console.

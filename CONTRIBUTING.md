@@ -9,6 +9,14 @@ Create a branch from an up-to-date `main` (or keep using one that is still open
 for the same change), commit with Conventional Commits messages, push, and open
 the pull request. This applies to human contributors and AI agents alike.
 
+## Project page
+
+The [project page](https://lucasbt.github.io/initora/) is on the `gh-pages`
+branch. When your change alters something it describes, open a second pull
+request: branch from `origin/gh-pages` and target `gh-pages`. Merging it
+publishes the site; no version bump or release happens. Keep English and
+Portuguese texts in sync. See [`.agents/pages.md`](.agents/pages.md).
+
 ## Branch naming convention
 
 Every pull request into `main` must come from a branch that starts with one of the following prefixes. The prefix tells the automation which part of the version number (`MAJOR.MINOR.PATCH`) to increase.
@@ -73,4 +81,5 @@ Because the version bump happens **as part of the merge**, the `version` file, t
 
 - [ ] Branch name starts with a valid prefix (`major/`, `release/`, `feature/`, `feat/`, `minor/`, `bugfix/`, `fix/`, `hotfix/`, `chore/`, `docs/`, `documentation/`)
 - [ ] Branch name uses only lowercase letters, numbers, `-`, `_`, and `/`
-- [ ] Target branch is `main`
+- [ ] Target branch is `main` (page changes target `gh-pages`)
+- [ ] The project page is still accurate, or a `gh-pages` pull request updates it

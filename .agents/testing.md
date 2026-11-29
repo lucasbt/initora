@@ -87,6 +87,11 @@ initora install <TAB>
 initora log --<TAB>
 ```
 
+### Project page
+
+The page on `gh-pages` has no CI. Follow the checks in
+[`pages.md`](pages.md#validation).
+
 ## Fedora VM checklist
 
 Use a disposable Fedora Workstation VM or spare machine. Take a snapshot
