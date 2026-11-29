@@ -317,7 +317,9 @@ In both cases, open a new terminal (or `source ~/.local/share/bash-completion/co
 ├── data/                  # Data lists for automated installation
 │   ├── flatpak-pkgs.list  # List of Flatpak applications
 │   ├── gnome-settings.list # GSettings configuration list
-│   └── rpm-pkgs.list      # List of DNF/RPM packages
+│   ├── rpm-pkgs.list      # List of DNF/RPM packages
+│   ├── vscode-extensions.list # VS Code extensions
+│   └── vscode-settings.json   # VS Code settings template
 ├── migrations/            # One-shot migration scripts
 │   ├── 0001-desktop-entry.sh
 │   ├── 0002-bash-completion.sh
@@ -417,10 +419,11 @@ Initora is built on a series of specialized scripts located in the `modules/` di
 - **Oh My Posh:** Default prompt with the `pure` theme exported to a local config file.
 
 **Editors:**
-- **Visual Studio Code:** Deep configuration including:
-  - Custom `settings.json` for performance tuning (minimap disabled, fontLigatures enabled)
-  - Java home detected from mise (`java.jdt.ls.java.home`)
-  - Terminal integration with Ptyxis and a dynamically resolved Podman socket (`DOCKER_HOST`)
+- **Visual Studio Code:**
+  - `settings.json` created from [`data/vscode-settings.json`](data/vscode-settings.json) **only when you don't have one**: GitHub Dark Default theme, JetBrains Mono, per-language formatters, 2-space web files, and Podman for containers. To get the template again, remove your `~/.config/Code/User/settings.json` and re-run the module.
+  - **Format on save touches only modified lines** (based on Git), so existing code is not reformatted. Files without source control are not formatted, and Go and Rust are not formatted on save because their formatters don't support ranges. Use `Shift+Alt+F` to format a whole file. Organize imports and ESLint fixes are manual.
+  - To format whole files in one project, add `"editor.formatOnSaveMode": "file"` to its `.vscode/settings.json`.
+  - Extensions from [`data/vscode-extensions.list`](data/vscode-extensions.list) (GitHub, Claude Code, OpenCode, Java/Spring, Rust, Go, ESLint, Prettier, Angular, Tailwind, containers). Disable with `INSTALL_VSCODE_EXTENSIONS=false`.
 - **Zed:** Modern code editor (install via official script).
 
 ---

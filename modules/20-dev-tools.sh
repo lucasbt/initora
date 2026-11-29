@@ -582,15 +582,7 @@ _install_editors() {
 }
 
 _configure_vscode() {
-  local user="${SETUP_USER:-$USER}"
-  local user_home="${SETUP_HOME:-$HOME}"
-  local user_uid
-  user_uid=$(id -u "$user")
-  local settings_dir="${user_home}/.config/Code/User"
-  local mise_bin="${user_home}/.local/bin/mise"
-  local java_home=""
-
-  step "Configuring VS Code (extensions + settings)"
+  step "Configuring VS Code (settings + extensions)"
 
   # ── Dependency: VS Code must be callable as 'code'
   if ! command -v code &>/dev/null; then
@@ -598,98 +590,66 @@ _configure_vscode() {
     return
   fi
 
-  # ── Detect the active Java home managed by mise
-  if [[ -x "$mise_bin" ]]; then
-    local java_bin
-    java_bin=$(sudo -u "$user" env HOME="$user_home" "$mise_bin" which java 2>/dev/null || true)
-    if [[ -n "$java_bin" ]]; then
-      java_home=$(dirname "$(dirname "$java_bin")")
-      log_info "Java home: ${java_home}"
-    fi
+  _install_vscode_settings
+  _install_vscode_extensions
+}
+
+# Creates settings.json from the template; an existing file is never touched
+_install_vscode_settings() {
+  local user="${SETUP_USER:-$USER}"
+  local user_home="${SETUP_HOME:-$HOME}"
+  local settings_dir="${user_home}/.config/Code/User"
+  local settings="${settings_dir}/settings.json"
+  local template="${SCRIPT_DIR}/data/vscode-settings.json"
+
+  if [[ -e "$settings" || -L "$settings" ]]; then
+    skip "VS Code settings.json already exists — left unchanged"
+    log_info "initora template: ${template} (remove your file to recreate it)"
+    return
   fi
 
-  # ── settings.json (variables are expanded here, hence the unquoted delimiter)
   sudo -u "$user" mkdir -p "$settings_dir"
-  sudo -u "$user" tee "${settings_dir}/settings.json" > /dev/null << VSCODE_SETTINGS
-{
-  "workbench.startupEditor": "none",
-  "workbench.editor.enablePreview": false,
-  "workbench.list.smoothScrolling": false,
- 
-  "editor.fontFamily": "'JetBrains Mono', 'Fira Code', monospace",
-  "editor.fontSize": 14,
-  "editor.fontLigatures": true,
-  "editor.minimap.enabled": false,
-  "editor.bracketPairColorization.enabled": true,
-  "editor.guides.bracketPairs": "active",
-  "diffEditor.ignoreTrimWhitespace": true,
-  "search.exclude": {
-    "**/node_modules": true,
-    "**/target": true,
-    "**/build": true,
-    "**/.gradle": true,
-    "**/.git": true
-  },
-  "files.watcherExclude": {
-    "**/.git/objects/**": true,
-    "**/.git/subtree-cache/**": true,
-    "**/node_modules/**": true,
-    "**/target/**": true,
-    "**/build/**": true
-  },
- 
-  "editor.formatOnSave": true,
-  "editor.formatOnPaste": false,
-  "editor.tabSize": 4,
-  "editor.insertSpaces": true,
-  "editor.trimAutoWhitespace": true,
-  "files.trimTrailingWhitespace": true,
-  "files.insertFinalNewline": true,
-  "editor.wordWrap": "off",
-  "editor.linkedEditing": true,
- 
-  "terminal.integrated.defaultProfile.linux": "bash",
-  "terminal.integrated.fontFamily": "'JetBrains Mono'",
-  "terminal.integrated.fontSize": 13,
-  "terminal.integrated.lineHeight": 1.2,
-  "terminal.integrated.scrollback": 10000,
-  "terminal.integrated.enableBell": false,
-  
-  "java.jdt.ls.java.home": "${java_home}",
-  "java.configuration.updateBuildConfiguration": "automatic",
-  "java.compile.nullAnalysis.mode": "automatic",
-  "java.saveActions.organizeImports": true,
-  "java.cleanup.actionsOnSave": [
-    "qualifyMembers",
-    "qualifyStaticMembers",
-    "addOverride",
-    "addDeprecated",
-    "stringConcatToTextBlock",
-    "invertEquals",
-    "addFinalModifier",
-    "instanceofPatternMatch",
-    "lambdaExpression",
-    "switchExpression"
-  ],
-  "java.test.defaultConfig": "junit5",
-  "spring-boot.ls.problem.application-properties.UNKNOWN_PROPERTY_KEY": "WARNING",
- 
-  "docker.environment": {
-    "DOCKER_HOST": "unix:///run/user/${user_uid}/podman/podman.sock"
-  },
-  "docker.showStartPage": false,
-  
-  "files.autoSave": "onFocusChange",
-  "files.autoSaveDelay": 1000,
- 
-  "telemetry.telemetryLevel": "off",
- 
-  "accessibility.signals.sounds.volume": 0,
-  "editor.accessibilitySupport": "off"
+  sudo -u "$user" cp "$template" "$settings" || {
+    log_error "Failed to create ${settings}"
+    return 1
+  }
+  ok "VS Code settings created at ${settings}"
 }
-VSCODE_SETTINGS
- 
-  ok "VS Code configured — Java home: ${java_home:-mise activation}"
+
+# Installs the missing extensions listed in data/vscode-extensions.list
+_install_vscode_extensions() {
+  if [[ "${INSTALL_VSCODE_EXTENSIONS:-true}" != "true" ]]; then
+    skip "VS Code extensions disabled in config"
+    return
+  fi
+
+  local user="${SETUP_USER:-$USER}"
+  local user_home="${SETUP_HOME:-$HOME}"
+  local list_file="${SCRIPT_DIR}/data/vscode-extensions.list"
+
+  if [[ ! -f "$list_file" ]]; then
+    log_warn "Extension list not found: ${list_file}"
+    return
+  fi
+
+  local wanted installed extension added=0 failed=0
+  mapfile -t wanted < <(sed 's/#.*//;s/[[:space:]]//g;/^$/d' "$list_file")
+  installed=$(sudo -u "$user" env HOME="$user_home" code --list-extensions 2>/dev/null) || installed=""
+
+  for extension in "${wanted[@]}"; do
+    # Marketplace IDs are case-insensitive
+    grep -qixF "$extension" <<< "$installed" && continue
+
+    log_info "Installing VS Code extension: ${extension}"
+    if sudo -u "$user" env HOME="$user_home" code --install-extension "$extension" </dev/null; then
+      added=$((added + 1))
+    else
+      log_warn "Could not install VS Code extension: ${extension}"
+      failed=$((failed + 1))
+    fi
+  done
+
+  ok "VS Code extensions: ${added} installed, ${failed} failed, ${#wanted[@]} listed"
 }
 
 # =============================================================================
