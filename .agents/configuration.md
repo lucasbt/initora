@@ -28,6 +28,7 @@ overwrites it. `bootstrap.sh` also creates it during installation.
 | Variable | Default | Effect |
 | :--- | :--- | :--- |
 | `INSTALL_WALLPAPERS` | `true` | Download the wallpaper collection (asks first) |
+| `INSTALL_MICROSOFT_FONTS` | `true` | Install the Microsoft core fonts |
 | `INSTALL_MULTIMEDIA` | `true` | Install codecs, FFmpeg, GStreamer, VA-API |
 | `INSTALL_PROPRIETARY_FIRMWARE` | `true` | Run `fwupdmgr` updates |
 | `INSTALL_PODMAN_DESKTOP` | `true` | Install Podman Desktop |
