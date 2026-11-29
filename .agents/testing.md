@@ -174,7 +174,9 @@ before running.
     fc-list | grep -i 'JetBrains Mono'
     ```
 13. **VS Code**
-    - without `settings.json`, module 20 creates it; with one, it stays unchanged
+    - without `settings.json`, module 20 creates it with the mise JDK under
+      `java.configuration.runtimes`; with one, it stays unchanged
+    - after a new login, VS Code opened from the menu finds Java, Node and Go
     - in a Git repository, saving formats only the modified lines
     - `code --list-extensions` includes `data/vscode-extensions.list`
 14. **Claude Code**

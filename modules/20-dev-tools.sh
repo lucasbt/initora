@@ -608,12 +608,41 @@ _install_vscode_settings() {
     return
   fi
 
+  local content
+  content=$(_vscode_settings_content "$template" "$user_home") || {
+    log_error "Failed to read the VS Code settings template: ${template}"
+    return 1
+  }
+
   sudo -u "$user" mkdir -p "$settings_dir"
-  sudo -u "$user" cp "$template" "$settings" || {
+  printf '%s\n' "$content" | sudo -u "$user" tee "$settings" > /dev/null || {
     log_error "Failed to create ${settings}"
     return 1
   }
   ok "VS Code settings created at ${settings}"
+}
+
+# Prints the template, adding the mise JDK as the project runtime when present.
+# The "global" link keeps the path valid when mise upgrades Java.
+# Usage: _vscode_settings_content <template> <user home>
+_vscode_settings_content() {
+  local template="$1"
+  local jdk="$2/.local/share/mise/installs/java/global"
+  local major=""
+
+  if [[ -f "${jdk}/release" ]]; then
+    # "25.0.1" -> 25, and "1.8.0_402" -> 1.8
+    major=$(sed -nE 's/^JAVA_VERSION="(1\.[0-9]+|[0-9]+).*/\1/p' "${jdk}/release")
+  fi
+
+  if [[ -n "$major" ]] && command -v jq &>/dev/null; then
+    jq --arg name "JavaSE-${major}" --arg path "$jdk" \
+      '. + {"java.configuration.runtimes": [{name: $name, path: $path, default: true}]}' \
+      "$template" && return
+  fi
+
+  log_warn "mise JDK or jq not found — Java runtime left out of the VS Code settings" >&2
+  cat "$template"
 }
 
 # Installs the missing extensions listed in data/vscode-extensions.list

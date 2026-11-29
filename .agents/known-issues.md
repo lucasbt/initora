@@ -196,8 +196,8 @@ are left as they are.
 
 - **VS Code format on save.** Only modified lines are formatted. Go, Rust, and
   files without source control are not formatted on save.
-- **VS Code project JDK.** No Java runtime path is written to the settings; set
-  `java.configuration.runtimes` if the Java extension does not find your JDK.
+- **VS Code project JDK.** The runtime `name` (`JavaSE-<major>`) is written once;
+  after a new Java major, edit it. The path follows mise automatically.
 - **No full integration test.** CI does not run modules, because they install
   packages and modify the system. Validate modules in a Fedora VM or spare
   machine before release.
