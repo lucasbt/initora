@@ -175,13 +175,63 @@ _flatpak_uses_gtk3() {
 }
 
 # -----------------------------------------------------------------------------
+# Apps themed by initora, one "app theme" per line. Only these may be reverted.
+_flatpak_gtk3_state_file() {
+  printf '%s\n' "${CONFIG_DIR:-${SETUP_HOME:-$HOME}/.config/initora}/flatpak_gtk3_themed"
+}
+
+# -----------------------------------------------------------------------------
+# GTK_THEME would break an app that moved away from GTK3, so the override set by
+# initora is removed. One that was changed since then belongs to the user.
+_revert_flatpak_gtk3_theme() {
+  local state_file
+  state_file=$(_flatpak_gtk3_state_file)
+  [[ -s "$state_file" ]] || return 0
+
+  local apps
+  apps=$(flatpak list --app --columns=application 2>/dev/null) || return 0
+
+  local app theme overrides
+  local keep=()
+  while read -r app theme; do
+    [[ -n "$app" && -n "$theme" ]] || continue
+
+    # Uninstalled apps stay recorded: their override survives a reinstall
+    if ! grep -qxF "$app" <<< "$apps" ||
+       ! flatpak info --show-location "$app" &>/dev/null </dev/null ||
+       _flatpak_uses_gtk3 "$app" </dev/null ||
+       ! overrides=$(flatpak override --system --show "$app" 2>/dev/null </dev/null); then
+      keep+=("$app $theme")
+    elif ! grep -qxF "GTK_THEME=${theme}" <<< "$overrides"; then
+      log_info "GTK_THEME of ${app} was changed; leaving it as is"
+    elif run_as_root flatpak override --system --unset-env=GTK_THEME "$app" </dev/null; then
+      log_info "${app} no longer uses GTK3: ${theme} removed"
+    else
+      log_warn "Could not remove the theme from ${app}"
+      keep+=("$app $theme")
+    fi
+  done < "$state_file"
+
+  : > "$state_file"
+  [[ ${#keep[@]} -eq 0 ]] || printf '%s\n' "${keep[@]}" > "$state_file"
+}
+
+# -----------------------------------------------------------------------------
 _configure_flatpak_gtk3_theme() {
   local theme="${FLATPAK_GTK3_THEME-adw-gtk3-dark}"
 
   step "Theming GTK3 Flatpak apps"
 
-  if [[ -z "$theme" || "${ENABLE_FLATHUB:-true}" != "true" ]] || ! has_cmd flatpak; then
-    skip "GTK3 Flatpak theme disabled or Flatpak unavailable"
+  if ! has_cmd flatpak; then
+    skip "Flatpak unavailable"
+    return 0
+  fi
+
+  # Runs even with the theme disabled: a leftover override breaks GTK4 apps
+  _revert_flatpak_gtk3_theme
+
+  if [[ -z "$theme" || "${ENABLE_FLATHUB:-true}" != "true" ]]; then
+    skip "GTK3 Flatpak theme disabled"
     return 0
   fi
 
@@ -189,6 +239,10 @@ _configure_flatpak_gtk3_theme() {
     log_warn "Could not install the Flatpak theme: ${theme}"
     return 0
   fi
+
+  local state_file
+  state_file=$(_flatpak_gtk3_state_file)
+  mkdir -p "$(dirname "$state_file")"
 
   local apps app themed=0
   apps=$(flatpak list --app --columns=application 2>/dev/null) || apps=""
@@ -203,6 +257,8 @@ _configure_flatpak_gtk3_theme() {
       log_info "GTK_THEME already set for ${app}"
     elif run_as_root flatpak override --system "--env=GTK_THEME=${theme}" "$app" </dev/null; then
       log_info "${theme} applied to ${app}"
+      sed -i "/^${app//./\\.} /d" "$state_file" 2>/dev/null || true
+      printf '%s %s\n' "$app" "$theme" >> "$state_file"
       themed=$((themed + 1))
     else
       log_warn "Could not set the theme for ${app}"

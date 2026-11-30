@@ -93,7 +93,9 @@ sourced by `initora`. They run in numeric order during a full installation.
 - Applies `data/gnome-settings.list` (theme, fonts, Night Light, workspaces,
   power, touchpad, Nautilus, privacy, Ptyxis, GNOME Software update checks).
 - Installs the `FLATPAK_GTK3_THEME` runtime and sets a `GTK_THEME` override on
-  each Flatpak app whose files link GTK3 but not GTK4 or libadwaita.
+  each Flatpak app whose files link GTK3 but not GTK4 or libadwaita. Themed apps
+  are recorded in `~/.config/initora/flatpak_gtk3_themed`; the override is
+  removed once a recorded app stops matching, unless its value was changed.
 - Installs the extensions in `data/gnome-extensions.list` and appends the newly
   installed ones to `org.gnome.shell enabled-extensions`.
 - Appends GNOME Software to the disabled search providers
