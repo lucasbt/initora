@@ -29,7 +29,6 @@ CLR_RED='\033[0;31m'
 CLR_GREEN='\033[0;32m'
 CLR_YELLOW='\033[1;33m'
 CLR_BLUE='\033[0;34m'
-CLR_CYAN='\033[0;36m'
 CLR_BOLD='\033[1m'
 
 info()  { echo -e "${CLR_BLUE}[initora] • $*${CLR_RESET}"; }
@@ -39,15 +38,35 @@ err()   { echo -e "${CLR_RED}[initora] ✖ $*${CLR_RESET}" >&2; }
 
 _print_banner() {
   clear
+  local art=(
+    '██╗███╗   ██╗██╗████████╗ ██████╗ ██████╗  █████╗ '
+    '██║████╗  ██║██║╚══██╔══╝██╔═══██╗██╔══██╗██╔══██╗'
+    '██║██╔██╗ ██║██║   ██║   ██║   ██║██████╔╝███████║'
+    '██║██║╚██╗██║██║   ██║   ██║   ██║██╔══██╗██╔══██║'
+    '██║██║ ╚████║██║   ██║   ╚██████╔╝██║  ██║██║  ██║'
+    '╚═╝╚═╝  ╚═══╝╚═╝   ╚═╝    ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝'
+  )
+  # Violet to pink, one shade per line (the project logo colors)
+  local shades=() bold='' reset='' i color
+  if [[ -z "${NO_COLOR:-}" && -t 1 ]]; then
+    bold="${CLR_BOLD}"
+    reset="${CLR_RESET}"
+    case "${COLORTERM:-}" in
+      truecolor|24bit)
+        shades=('38;2;167;139;250' '38;2;181;123;232' '38;2;194;108;213'
+                '38;2;208;93;191' '38;2;222;80;171' '38;2;236;72;153') ;;
+      *)
+        shades=('38;5;141' '38;5;135' '38;5;134' '38;5;170' '38;5;169' '38;5;205') ;;
+    esac
+  fi
   echo ""
-  echo -e "${CLR_BOLD}${CLR_CYAN}  ██╗███╗   ██╗██╗████████╗ ██████╗ ██████╗  █████╗ ${CLR_RESET}"
-  echo -e "${CLR_BOLD}${CLR_CYAN}  ██║████╗  ██║██║╚══██╔══╝██╔═══██╗██╔══██╗██╔══██╗${CLR_RESET}"
-  echo -e "${CLR_BOLD}${CLR_CYAN}  ██║██╔██╗ ██║██║   ██║   ██║   ██║██████╔╝███████║${CLR_RESET}"
-  echo -e "${CLR_BOLD}${CLR_CYAN}  ██║██║╚██╗██║██║   ██║   ██║   ██║██╔══██╗██╔══██║${CLR_RESET}"
-  echo -e "${CLR_BOLD}${CLR_CYAN}  ██║██║ ╚████║██║   ██║   ╚██████╔╝██║  ██║██║  ██║${CLR_RESET}"
-  echo -e "${CLR_BOLD}${CLR_CYAN}  ╚═╝╚═╝  ╚═══╝╚═╝   ╚═╝    ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝${CLR_RESET}"
+  for i in "${!art[@]}"; do
+    color=''
+    [[ ${#shades[@]} -eq 0 ]] || color="\033[1;${shades[i]}m"
+    printf '  %b%s%b\n' "$color" "${art[i]}" "$reset"
+  done
   echo ""
-  echo -e "  ${CLR_BOLD}INITORA - Fedora Workstation Bootstrap for Developers${CLR_RESET}"
+  echo -e "  ${bold}INITORA - Fedora Workstation Bootstrap for Developers${reset}"
   echo ""
 }
 
