@@ -9,7 +9,7 @@ root of the `gh-pages` branch, so merging into that branch publishes the site.
 | :--- | :--- |
 | `index.html` | The whole page, including the EN/PT dictionary and its scripts |
 | `styles.css` | Dark purple theme and responsive rules |
-| `assets/` | Logos, icons, favicon |
+| `assets/` | Logos, icons, favicon (separate copies from `main`) |
 | `_config.yml` | `theme: null`; excludes `AGENTS.md` from the site |
 | `AGENTS.md` | Short pointer to this guide |
 
@@ -54,7 +54,8 @@ internal documentation do not need a page update.
 ## Markup, translations, and style
 
 - Plain HTML, CSS, and inline JavaScript. No build step, framework, or new
-  external dependency (Google Fonts is the only one).
+  external dependency (Google Fonts is the only one; see
+  [Fonts, icons, and wordmark](#fonts-icons-and-wordmark)).
 - Translatable text carries `data-i18n="section.key"`. Every key exists in both
   `translations.en` and `translations.pt`; remove unused keys. `meta.title` and
   `common.copied` are also read by the scripts.
@@ -62,11 +63,41 @@ internal documentation do not need a page update.
 - `applyTranslations` replaces `innerHTML`: keep nested markup such as `<code>`
   inside both entries, and never put `data-i18n` on an element that contains
   another one.
+- Next to an icon, the key goes on a `<span>` that holds only the text, so a
+  language switch keeps the icon.
 - Commands, package names, and product names are not translated.
 - Use `.alt` for sections with the secondary background. Reuse `.feature-card`,
   `.doc-card`, `.guidelines-list`, `.code-block`, and `.badge` before adding
   classes.
 - After changing `styles.css`, increment `styles.css?v=N` in `index.html`.
+
+## Fonts, icons, and wordmark
+
+| Use | Font |
+| :--- | :--- |
+| Text and headings (`--font-sans`) | Plus Jakarta Sans |
+| Code (`--font-mono`) | JetBrains Mono |
+| Header wordmark (`.logo-word`) only | Sora 700, requested with `text=initora` |
+
+- The wordmark is `<span class="logo-word">init<span>ora</span></span>`:
+  lowercase, with "ora" in the violet-to-pink gradient. Sora is downloaded for
+  those letters only, so it cannot be used for other text.
+- Icons are inline [Font Awesome Free](https://fontawesome.com) SVGs with
+  `class="icon"` and `aria-hidden="true"`, credited by a comment in the header
+  (CC BY 4.0). No emojis, icon library, or CDN. An icon-only link needs an
+  `aria-label`.
+- A section title is `<h3><svg class="icon">…</svg><span data-i18n="…">…</span></h3>`
+  and uses the same icon as its menu item. Sections without a menu item pick
+  their own.
+- Feature cards put the icon inside `.feature-icon`.
+
+## Layout
+
+- Closed module blocks share one height: `.module-item summary p` reserves two
+  lines. Keep each summary description within two lines in both languages.
+- Check the menu after adding or renaming an item: it fits one row on wide
+  screens, wraps to a second row below the CSS breakpoint, and scrolls sideways
+  on phones.
 
 ## Publishing
 
