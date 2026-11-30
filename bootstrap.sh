@@ -63,10 +63,10 @@ _print_banner() {
   for i in "${!art[@]}"; do
     color=''
     [[ ${#shades[@]} -eq 0 ]] || color="\033[1;${shades[i]}m"
-    printf '  %b%s%b\n' "$color" "${art[i]}" "$reset"
+    printf '%b%s%b\n' "$color" "${art[i]}" "$reset"
   done
   echo ""
-  echo -e "  ${bold}INITORA - Fedora Workstation Bootstrap for Developers${reset}"
+  echo -e "${bold}INITORA - Fedora Workstation Bootstrap for Developers${reset}"
   echo ""
 }
 
