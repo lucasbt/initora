@@ -131,6 +131,26 @@ only when it has something to change.
 - `bootstrap.sh` and migration `0001` create the `.desktop` entry.
 - `bootstrap.sh` and migration `0002` install Bash completion.
 
+## Image assets
+
+| File in `assets/` | Used by | Content |
+| :--- | :--- | :--- |
+| `initora.png` (1024 px) | GNOME menu entry (`bootstrap.sh`, migration `0001`) | Stacked logo |
+| `initora_logo_stacked.png` (1024 px) | Top of the README | Stacked logo |
+| `initora_icon_512.png` (512 px) | Not referenced on `main` | Stacked logo |
+| `initora_icon_16.png`, `initora_icon_32.png` | Not referenced on `main` | Symbol only; the wordmark is unreadable at these sizes |
+| `wallpaper.png` | `data/gnome-settings.list` | Desktop and lock screen background |
+| `favicon.ico`, `initora_logo_{lilac,mono,neon,subtle}.png`, `wallpaper-alt.png` | Not referenced on `main` | Earlier artwork and alternatives |
+
+- The stacked logo is the symbol above the `initora` wordmark (Sora 700, "ora"
+  in a `#a78bfa` to `#ec4899` gradient) on a black rounded card with a violet
+  halo and transparent corners. Its source file is not in the repository.
+- The plain symbol, without card or wordmark, is
+  `assets/initora_icon_512.png` on the `gh-pages` branch.
+- `initora.png` keeps its name and path: installed menu entries point to it.
+- The `gh-pages` branch has its own copies; changing an image here does not
+  change the site.
+
 ## CI and release automation
 
 - `.github/workflows/ci.yml` runs ShellCheck, `bash -n`, actionlint, and a

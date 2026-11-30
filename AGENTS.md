@@ -28,6 +28,7 @@ modules/40-optimizations.sh # sysctl and journald limits
 data/                     # Package and GSettings lists
 migrations/               # One-shot upgrades applied by `initora update`
 completions/              # Bash completion
+assets/                   # Logos, icons, wallpapers (see .agents/architecture.md)
 .github/workflows/        # CI, branch validation, version bump, release
 .agents/                  # Detailed contributor/agent documentation
 ```
