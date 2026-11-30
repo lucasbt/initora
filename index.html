@@ -14,7 +14,7 @@
 
     <meta name="description" content="Modular Bash toolkit that turns a fresh Fedora Workstation into a development environment.">
 
-    <link rel="stylesheet" href="styles.css?v=7">
+    <link rel="stylesheet" href="styles.css?v=8">
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
@@ -44,6 +44,15 @@
             button.classList.add('active');
             tabsContainer.querySelector('#' + panelId).classList.add('active');
         }
+
+        function initBackToTop() {
+            const button = document.querySelector('.back-to-top');
+            const toggle = () => button.classList.toggle('visible', window.scrollY > 300);
+            window.addEventListener('scroll', toggle, { passive: true });
+            toggle();
+        }
+
+        document.addEventListener('DOMContentLoaded', initBackToTop);
     </script>
 
     <!-- i18n: dicionário de traduções e lógica de troca de idioma -->
@@ -53,6 +62,7 @@
                 "meta.title": "Initora - Automated Fedora Workstation Bootstrap",
                 "common.copy": "Copy",
                 "common.copied": "Copied!",
+                "common.backToTop": "Back to top",
                 "nav.features": "Features",
                 "nav.install": "Install",
                 "nav.modules": "Modules",
@@ -254,6 +264,7 @@
                 "meta.title": "Initora - Bootstrap Automatizado para Fedora Workstation",
                 "common.copy": "Copiar",
                 "common.copied": "Copiado!",
+                "common.backToTop": "Voltar ao topo",
                 "nav.features": "Recursos",
                 "nav.install": "Instalação",
                 "nav.modules": "Módulos",
@@ -496,11 +507,11 @@
 <body>
     <header>
         <!-- Icons: Font Awesome Free (https://fontawesome.com), CC BY 4.0 -->
-        <nav id="nav" class="navbar">
+        <nav class="navbar">
             <div class="container">
                 <div class="nav-content">
                     <h1 class="logo">
-                        <a href="#nav">
+                        <a href="#top">
                             <img src="assets/initora_icon_512.png" alt="" class="logo-icon">
                             <span class="logo-word">init<span>ora</span></span>
                         </a>
@@ -526,7 +537,7 @@
         </nav>
     </header>
 
-    <main id="top">
+    <main>
         <section class="hero">
             <div class="container">
                 <div class="hero-content">
@@ -1080,5 +1091,10 @@ initora install -m 20 -m 40        # the same idea with flags</code></pre>
             <p><span data-i18n="footer.license">MIT License</span> • <a href="https://github.com/lucasbt/initora/releases" target="_blank" rel="noopener" data-i18n="footer.releases">Releases</a> • <a href="https://github.com/lucasbt/initora" target="_blank" rel="noopener">GitHub</a></p>
         </div>
     </footer>
+
+    <a class="back-to-top" href="#top">
+        <svg class="icon" viewBox="0 0 384 512" aria-hidden="true"><path fill="currentColor" d="M214.6 41.4c-12.5-12.5-32.8-12.5-45.3 0l-160 160c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L160 141.2 160 448c0 17.7 14.3 32 32 32s32-14.3 32-32l0-306.7 105.4 105.4c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3l-160-160z"/></svg>
+        <span class="sr-only" data-i18n="common.backToTop">Back to top</span>
+    </a>
 </body>
 </html>
