@@ -1027,7 +1027,7 @@ _print_banner() {
     printf '%b%s%b\n' "$color" "${art[i]}" "${CLR_RESET}"
   done
   echo ""
-  echo -e "${CLR_BOLD}INITORA - Fedora Workstation Bootstrap for Developers${CLR_RESET}"
+  echo -e "${CLR_BOLD}Fedora Workstation Bootstrap for Developers${CLR_RESET}"
   echo ""
 }
 
