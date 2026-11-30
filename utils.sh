@@ -396,6 +396,46 @@ set_user_bashrc_block() {
     return "$rc"
 }
 
+# Prints the icon path of an Antigravity tarball installation. The IDE ships a
+# PNG; the desktop app keeps its icon inside app.asar, so it is extracted into
+# the install directory.
+# Usage: antigravity_icon <install_dir>
+antigravity_icon() {
+  local install_dir="$1"
+  local png="${install_dir}/resources/app/resources/linux/code.png"
+  local asar="${install_dir}/resources/app.asar"
+  local icon="${install_dir}/initora-icon.png"
+
+  if [[ -f "$png" ]]; then
+    printf '%s\n' "$png"
+    return 0
+  fi
+
+  [[ -f "$asar" ]] || return 1
+  has_cmd jq || dnf_install jq >&2 || return 1
+
+  # asar layout: header size at byte 4, JSON length at byte 12, JSON at byte 16;
+  # file offsets are relative to the end of the header (byte 8 + header size)
+  local header_size json_len entry offset size tmp
+  header_size=$(od -An -tu4 -j4 -N4 "$asar" | tr -d ' ') || return 1
+  json_len=$(od -An -tu4 -j12 -N4 "$asar" | tr -d ' ') || return 1
+  entry=$(dd if="$asar" iflag=skip_bytes,count_bytes skip=16 count="$json_len" status=none |
+    jq -er '.files["icon.png"] | "\(.offset) \(.size)"') || return 1
+  read -r offset size <<< "$entry"
+
+  tmp=$(mktemp) || return 1
+  if ! dd if="$asar" of="$tmp" iflag=skip_bytes,count_bytes \
+      skip="$((8 + header_size + offset))" count="$size" status=none ||
+    [[ "$(head -c 4 "$tmp" | tail -c 3)" != "PNG" ]] ||
+    ! run_as_root install -m 0644 "$tmp" "$icon"; then
+    rm -f "$tmp"
+    return 1
+  fi
+
+  rm -f "$tmp"
+  printf '%s\n' "$icon"
+}
+
 # Create a timestamped backup of a file
 backup_file() {
   local file="$1"

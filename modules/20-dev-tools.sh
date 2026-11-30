@@ -1472,10 +1472,10 @@ _install_antigravity_tarball() {
   run_as_root ln -sfn "${install_dir}/${rel_binary}" "/usr/local/bin/${symlink_name}"
 
   local icon
-  icon=$(find "$install_dir" -maxdepth 4 -type f \
-    \( -iname '*icon*.png' -o -iname '*logo*.png' -o -iname '*.svg' \) \
-    -print -quit)
-  [[ -n "$icon" ]] || icon="${install_dir}/${rel_binary}"
+  if ! icon=$(antigravity_icon "$install_dir"); then
+    log_warn "Could not find the $label icon; using a generic one"
+    icon="application-x-executable"
+  fi
 
   local desktop_file="/usr/local/share/applications/${symlink_name}.desktop"
   run_as_root mkdir -p "$(dirname "$desktop_file")"

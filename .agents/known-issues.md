@@ -219,6 +219,15 @@ silenced during extension installation.
 - `egl-utils` is installed for `flutter doctor`, and pnpm/yarn are downloaded
   during setup so corepack does not prompt on first use.
 
+### 23. Blank Antigravity menu icons
+
+**Status:** resolved.
+
+The generated launchers used the executable as `Icon`, so GNOME showed blank
+entries. The IDE now uses its bundled `code.png`, and the desktop app icon is
+extracted from `app.asar` to `initora-icon.png`. Migration `0007` fixes existing
+launchers.
+
 ## Current caveats
 
 - **VS Code format on save.** Only modified lines are formatted. Go, Rust, and
