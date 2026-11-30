@@ -132,8 +132,8 @@ modules are separated by spaces; comma-separated lists such as `-m 20,30` are
 ## Project page
 
 <https://lucasbt.github.io/initora/> is served from the root of the `gh-pages`
-branch: a single static EN/PT page (`index.html`, `styles.css`, `assets/`) that
-covers features, requirements, installation, modules, installed apps, CLI,
+branch: a single static EN/PT page (`index.html`, `styles.css`, `i18n.js`,
+`assets/`) that covers features, requirements, installation, modules, installed apps, CLI,
 configuration, safety, and contributing.
 
 - A change that alters something the page states (module behavior, installed
