@@ -35,6 +35,8 @@ overwrites it. `bootstrap.sh` also creates it during installation.
 | `INSTALL_MISE` | `true` | Install mise and all language runtimes |
 | `INSTALL_OH_MY_POSH` | `true` | Install Oh My Posh with the `pure` theme |
 | `INSTALL_VSCODE_EXTENSIONS` | `true` | Install the extensions in `data/vscode-extensions.list` |
+| `INSTALL_GNOME_EXTENSIONS` | `true` | Install and enable `data/gnome-extensions.list` |
+| `FIREFOX_RESET_HOMEPAGE` | `true` | Create the Firefox start page policy when missing |
 | `INSTALL_KVM` | `true` | Install and configure KVM/libvirt |
 | `INSTALL_ANDROID_STUDIO` | `true` | Install Android Studio and configure Android env |
 | `INSTALL_FLUTTER` | `true` | Install the Flutter stable SDK |
@@ -107,6 +109,12 @@ Power: `GNOME_SLEEP_AC_TIMEOUT`, `GNOME_SLEEP_BATTERY_TIMEOUT`,
 Input: `GNOME_TOUCHPAD_TAP_CLICK`, `GNOME_TOUCHPAD_TWO_FINGER_SCROLL`,
 `GNOME_TOUCHPAD_NATURAL_SCROLL`.
 
+Search: `GNOME_SOFTWARE_SEARCH` (default `false`; removes GNOME Software from
+the overview search without touching other disabled providers).
+
+The default `GNOME_GTK_THEME` is `adw-gtk3-dark`. Existing user configs keep
+their value.
+
 Nautilus: `GNOME_NAUTILUS_VIEW`, `GNOME_NAUTILUS_SHOW_HIDDEN`.
 
 Privacy: `GNOME_PRIVACY_RECENT_FILES`, `GNOME_PRIVACY_RECENT_FILES_AGE`,
@@ -147,6 +155,11 @@ Format: `remote app_id`, for example:
 flathub it.mijorus.gearlever
 ```
 
+### `data/gnome-extensions.list`
+
+Format: `package uuid`; `#` starts a comment. Only Fedora RPM packages. An
+extension is enabled only in the run that installs its package.
+
 ### `data/gnome-settings.list`
 
 Format: `schema key value`. Values may reference config variables with
@@ -175,6 +188,7 @@ not exist. Keep it valid JSON, and add nothing that rewrites whole files on save
 - Vendor installer (AppImage, vendor repo) → add a dedicated function in the
   relevant module and make it idempotent.
 - GNOME setting → append to `data/gnome-settings.list`.
+- GNOME extension → append to `data/gnome-extensions.list`.
 
 ## Migration state
 

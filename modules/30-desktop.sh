@@ -8,7 +8,9 @@
 #   - Terminal: Deep Ptyxis terminal profile configuration (fonts, colors, shell).
 #   - Search: LocalSearch file indexing (enabled by default).
 #   - Assets: Installs Nerd Fonts, Microsoft fonts, and curated wallpaper collections.
-#   - GNOME Extensions: Installs essential tools (Tweaks, Caffeine, AppIndicator).
+#   - GNOME Extensions: Installs and enables data/gnome-extensions.list.
+#   - GNOME Software: Removes it from the overview search.
+#   - Firefox: Replaces the Fedora start page through a system policy.
 # =============================================================================
 
 MODULE_NAME="30-desktop"
@@ -45,7 +47,11 @@ FONTS=(
 module_30_desktop() {
   log_section "Module: GNOME Desktop and Accessibility"
 
+  _install_gtk_theme
   _apply_gnome_settings
+  _install_gnome_extensions
+  _configure_software_search
+  _configure_firefox_homepage
   _configure_ptyxis_profile
   _configure_localsearch
   _install_wallpapers
@@ -53,6 +59,116 @@ module_30_desktop() {
   _install_microsoft_fonts
 
   log_success "Module $MODULE_NAME completed."
+}
+
+# -----------------------------------------------------------------------------
+# adw-gtk3 is not part of Fedora Workstation, and this module may run alone
+_install_gtk_theme() {
+  [[ "${GNOME_GTK_THEME:-}" == adw-gtk3* ]] || return 0
+
+  step "Installing the adw-gtk3 theme"
+  dnf_install adw-gtk3-theme
+}
+
+# -----------------------------------------------------------------------------
+# Only extensions installed by this run are enabled, so that one the user turned
+# off stays off.
+_install_gnome_extensions() {
+  step "Installing GNOME extensions"
+
+  if [[ "${INSTALL_GNOME_EXTENSIONS:-true}" != "true" ]]; then
+    skip "GNOME extensions disabled in config"
+    return 0
+  fi
+
+  local list_file="${SCRIPT_DIR}/data/gnome-extensions.list"
+  if [[ ! -f "$list_file" ]]; then
+    log_warn "Extension list not found: ${list_file}"
+    return 0
+  fi
+
+  local pkg uuid rest
+  local packages=() new_packages=()
+  local -A uuids=()
+  while read -r pkg uuid rest || [[ -n "$pkg" ]]; do
+    [[ -z "$pkg" || "$pkg" == \#* || -z "$uuid" ]] && continue
+    packages+=("$pkg")
+    uuids["$pkg"]="$uuid"
+    is_rpm_installed "$pkg" || new_packages+=("$pkg")
+  done < "$list_file"
+
+  if [[ ${#packages[@]} -eq 0 ]]; then
+    log_warn "No extensions listed in ${list_file}"
+    return 0
+  fi
+
+  dnf_install "${packages[@]}"
+
+  if [[ ${#new_packages[@]} -eq 0 ]]; then
+    skip "No new extensions to enable (manage them in the Extensions app)"
+    return 0
+  fi
+
+  # The running shell does not see new extensions yet, so `gnome-extensions
+  # enable` would fail; the setting takes effect at the next login.
+  local enabled=0
+  for pkg in "${new_packages[@]}"; do
+    if ! is_rpm_installed "$pkg"; then
+      log_warn "Extension package not installed: ${pkg}"
+    elif gs_list_add org.gnome.shell enabled-extensions "${uuids[$pkg]}"; then
+      enabled=$((enabled + 1))
+    else
+      log_warn "Enable it later: gnome-extensions enable ${uuids[$pkg]}"
+    fi
+  done
+
+  ok "GNOME extensions enabled: ${enabled} (log out and back in to load them)"
+}
+
+# -----------------------------------------------------------------------------
+_configure_software_search() {
+  [[ "${GNOME_SOFTWARE_SEARCH:-false}" == "false" ]] || return 0
+
+  step "Removing GNOME Software from the overview search"
+  if gs_list_add org.gnome.desktop.search-providers disabled org.gnome.Software.desktop; then
+    ok "GNOME Software search provider disabled"
+  fi
+}
+
+# -----------------------------------------------------------------------------
+# A policy survives Firefox updates, unlike deleting the Fedora preferences file
+# shipped by the package. The homepage stays editable in Firefox.
+_configure_firefox_homepage() {
+  [[ "${FIREFOX_RESET_HOMEPAGE:-true}" == "true" ]] || return 0
+
+  step "Setting the Firefox start page"
+
+  local policy_file="/etc/firefox/policies/policies.json"
+  if [[ -e "$policy_file" ]]; then
+    skip "Firefox policies already present: ${policy_file}"
+    return 0
+  fi
+
+  run_as_root mkdir -p "$(dirname "$policy_file")"
+  run_as_root tee "$policy_file" > /dev/null << 'POLICYEOF'
+{
+  "policies": {
+    "Homepage": {
+      "URL": "about:home",
+      "Locked": false
+    },
+    "Preferences": {
+      "browser.newtabpage.pinned": {
+        "Value": "[]",
+        "Status": "default"
+      }
+    }
+  }
+}
+POLICYEOF
+  run_as_root chmod 0644 "$policy_file"
+
+  ok "Firefox start page set to about:home"
 }
 
 # -----------------------------------------------------------------------------

@@ -176,9 +176,9 @@ is_rpm_installed() {
   [[ -n "$target" ]] && rpm -q "$target" &>/dev/null
 }
 
-# Check whether a Flatpak app is installed
+# Check whether a Flatpak app or runtime (such as a GTK theme) is installed
 is_flatpak_installed() {
-  flatpak list --app --columns=application 2>/dev/null | grep -qx "$1"
+  flatpak list --columns=application 2>/dev/null | grep -qx "$1"
 }
 
 # Check whether a binary is available in PATH
@@ -297,6 +297,45 @@ gs_set() {
   else
     log_warn "gsettings failed: [$schema] $key = $value"
   fi
+}
+
+# Appends an item to a GSettings string list, keeping the existing entries.
+# Does nothing when the item is already there.
+# Usage: gs_list_add <schema> <key> <item>
+gs_list_add() {
+  local schema="$1" key="$2" item="$3"
+  local user="${SETUP_USER:-$USER}"
+  local user_id current updated
+
+  user_id=$(id -u "$user") || return 1
+
+  local session=(sudo -u "$user"
+    XDG_RUNTIME_DIR="/run/user/$user_id"
+    DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$user_id/bus")
+
+  # A failed read must not be treated as an empty list: it would be overwritten
+  if ! current=$("${session[@]}" gsettings get "$schema" "$key" 2>/dev/null); then
+    log_warn "gsettings failed: could not read [$schema] $key"
+    return 1
+  fi
+
+  [[ "$current" == *"'${item}'"* ]] && return 0
+
+  case "$current" in
+    "@as []"|"[]") updated="['${item}']" ;;
+    \[*\])         updated="${current%]}, '${item}']" ;;
+    *)
+      log_warn "gsettings: [$schema] $key is not a list: $current"
+      return 1
+      ;;
+  esac
+
+  if ! "${session[@]}" gsettings set "$schema" "$key" "$updated" 2>/dev/null; then
+    log_warn "gsettings failed: [$schema] $key += $item"
+    return 1
+  fi
+
+  log_success "gsettings: [$schema] $key += $item"
 }
 
 # Apply all entries from gnome-settings.list.

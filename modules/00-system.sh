@@ -106,6 +106,13 @@ _install_nvidia() {
   run_as_root dnf config-manager setopt \
     rpmfusion-nonfree-nvidia-driver.enabled=1 2>/dev/null || true
 
+  local secure_boot=false
+  if has_cmd mokutil && mokutil --sb-state 2>/dev/null | grep -qi enabled; then
+    secure_boot=true
+    # The signing key must exist before akmods builds the module
+    _prepare_akmods_key
+  fi
+
   dnf_install akmod-nvidia xorg-x11-drv-nvidia-cuda kernel-devel acpid
 
   if [[ "${INSTALL_NVIDIA_VAAPI:-true}" == "true" ]]; then
@@ -113,10 +120,7 @@ _install_nvidia() {
       log_warn "nvidia-vaapi-driver not available — VA-API on NVIDIA will be unavailable"
   fi
 
-  if has_cmd mokutil && mokutil --sb-state 2>/dev/null | grep -qi enabled; then
-    log_warn "Secure Boot is enabled. Enroll the akmods MOK key and reboot:"
-    log_warn "  sudo mokutil --import /etc/pki/akmods/certs/public_key.der"
-  fi
+  [[ "$secure_boot" == "true" ]] && _check_akmods_key_enrollment
 
   local nvidia_version
   nvidia_version=$(modinfo -F version nvidia 2>/dev/null || true)
@@ -131,6 +135,50 @@ _install_nvidia() {
   fi
 
   ok "NVIDIA driver configured"
+}
+
+_AKMODS_CERT="/etc/pki/akmods/certs/public_key.der"
+
+# Creates the key akmods signs kernel modules with. An existing key is kept.
+_prepare_akmods_key() {
+  dnf_install kmodtool akmods mokutil openssl
+
+  # The certificate directory is readable by root only
+  if run_as_root test -e "$_AKMODS_CERT"; then
+    skip "akmods signing key already present"
+    return 0
+  fi
+
+  if run_as_root kmodgenca -a; then
+    ok "akmods signing key generated"
+    if modinfo -F version nvidia &>/dev/null; then
+      log_warn "The NVIDIA module was built before this key existed. Rebuild it with:"
+      log_warn "  sudo akmods --rebuild --akmod nvidia"
+    fi
+  else
+    log_warn "Could not generate the akmods signing key (sudo kmodgenca -a)"
+  fi
+}
+
+# Enrollment needs a password and a confirmation on the firmware screen, so it
+# is left to the user.
+_check_akmods_key_enrollment() {
+  local state
+  state=$(run_as_root mokutil --test-key "$_AKMODS_CERT" 2>&1 || true)
+
+  case "$state" in
+    *"already enrolled"*)
+      skip "akmods MOK key already enrolled"
+      ;;
+    *"enrollment request"*)
+      log_warn "MOK enrollment is pending. Reboot and choose 'Enroll MOK'."
+      ;;
+    *)
+      log_warn "Secure Boot is enabled. Enroll the akmods MOK key:"
+      log_warn "  sudo mokutil --import ${_AKMODS_CERT}"
+      log_warn "Set a one-time password, reboot, and choose 'Enroll MOK'."
+      ;;
+  esac
 }
 
 # -----------------------------------------------------------------------------
