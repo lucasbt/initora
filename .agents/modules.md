@@ -92,7 +92,8 @@ sourced by `initora`. They run in numeric order during a full installation.
 
 - Applies `data/gnome-settings.list` (theme, fonts, Night Light, workspaces,
   power, touchpad, Nautilus, privacy, Ptyxis, GNOME Software update checks).
-- Installs `adw-gtk3-theme` when `GNOME_GTK_THEME` is an adw-gtk3 variant.
+- Installs the `FLATPAK_GTK3_THEME` runtime and sets a `GTK_THEME` override on
+  each Flatpak app whose files link GTK3 but not GTK4 or libadwaita.
 - Installs the extensions in `data/gnome-extensions.list` and appends the newly
   installed ones to `org.gnome.shell enabled-extensions`.
 - Appends GNOME Software to the disabled search providers

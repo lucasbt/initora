@@ -379,7 +379,7 @@ Initora is built on a series of specialized scripts located in the `modules/` di
 - **VSCode:** Adds the official Microsoft repository and installs VSCode for system-wide updates.
 - **Bulk RPM Installation:** Reads `data/rpm-pkgs.list` and installs all packages in batch (20+ categories including development, productivity, graphics, office).
 - **Flathub Setup:** Configures Flatpak, removes the duplicate Fedora Flatpak remote, and adds Flathub for sandboxed applications.
-- **Bulk Flatpak Installation:** Reads `data/flatpak-pkgs.list` and installs Flatpak apps (LocalSend, Gradia, Amberol, Extension Manager, Gear Lever, Parabolic, Apostrophe, Buffer, and the adw-gtk3 theme for GTK3 apps).
+- **Bulk Flatpak Installation:** Reads `data/flatpak-pkgs.list` and installs Flatpak apps (LocalSend, Gradia, Amberol, Extension Manager, Gear Lever, Parabolic, Apostrophe, and Buffer).
 - **Font Cache Update:** Refreshes the system font cache after installation.
 
 ---
@@ -442,7 +442,8 @@ Initora is built on a series of specialized scripts located in the `modules/` di
 **What it does:**
 
 **GNOME Settings:**
-- **Theme & Appearance:** Enables dark mode, sets custom GTK/icon themes from configuration (`adw-gtk3-dark` by default).
+- **Theme & Appearance:** Enables dark mode, sets custom GTK/icon themes from configuration.
+- **GTK3 Flatpak Theme:** Applies `adw-gtk3-dark` only to Flatpak apps that still use GTK3, through a per-app `GTK_THEME` override (existing overrides are kept). Re-run the module after installing new ones. Change or disable with `FLATPAK_GTK3_THEME`.
 - **Night Light:** Enables blue-light reduction on a schedule (6:00 PM – 8:00 AM by default).
 - **Workspace Management:** Configures fixed 3 workspaces (not dynamic), with keyboard shortcuts for fast navigation (`Super+1/2/3`).
 - **Text Scaling:** Applies user-defined text scale for accessibility.
