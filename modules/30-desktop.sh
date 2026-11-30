@@ -9,6 +9,7 @@
 #   - Search: LocalSearch file indexing (enabled by default).
 #   - Assets: Installs Nerd Fonts, Microsoft fonts, and curated wallpaper collections.
 #   - GNOME Extensions: Installs and enables data/gnome-extensions.list.
+#   - Flatpak: Applies adw-gtk3 to the apps that still use GTK3.
 #   - GNOME Software: Removes it from the overview search.
 #   - Firefox: Replaces the Fedora start page through a system policy.
 # =============================================================================
@@ -47,8 +48,8 @@ FONTS=(
 module_30_desktop() {
   log_section "Module: GNOME Desktop and Accessibility"
 
-  _install_gtk_theme
   _apply_gnome_settings
+  _configure_flatpak_gtk3_theme
   _install_gnome_extensions
   _configure_software_search
   _configure_firefox_homepage
@@ -59,15 +60,6 @@ module_30_desktop() {
   _install_microsoft_fonts
 
   log_success "Module $MODULE_NAME completed."
-}
-
-# -----------------------------------------------------------------------------
-# adw-gtk3 is not part of Fedora Workstation, and this module may run alone
-_install_gtk_theme() {
-  [[ "${GNOME_GTK_THEME:-}" == adw-gtk3* ]] || return 0
-
-  step "Installing the adw-gtk3 theme"
-  dnf_install adw-gtk3-theme
 }
 
 # -----------------------------------------------------------------------------
@@ -169,6 +161,55 @@ POLICYEOF
   run_as_root chmod 0644 "$policy_file"
 
   ok "Firefox start page set to about:home"
+}
+
+# -----------------------------------------------------------------------------
+# An app counts as GTK3 when its files link GTK3 and neither GTK4 nor
+# libadwaita: GTK_THEME would break the look of the latter.
+_flatpak_uses_gtk3() {
+  local location
+  location=$(flatpak info --show-location "$1" 2>/dev/null) || return 1
+
+  grep -rqsa 'libgtk-3\.so' "${location}/files" || return 1
+  ! grep -rqsa -e 'libgtk-4\.so' -e 'libadwaita-1\.so' "${location}/files"
+}
+
+# -----------------------------------------------------------------------------
+_configure_flatpak_gtk3_theme() {
+  local theme="${FLATPAK_GTK3_THEME-adw-gtk3-dark}"
+
+  step "Theming GTK3 Flatpak apps"
+
+  if [[ -z "$theme" || "${ENABLE_FLATHUB:-true}" != "true" ]] || ! has_cmd flatpak; then
+    skip "GTK3 Flatpak theme disabled or Flatpak unavailable"
+    return 0
+  fi
+
+  if ! flatpak_install flathub "org.gtk.Gtk3theme.${theme}"; then
+    log_warn "Could not install the Flatpak theme: ${theme}"
+    return 0
+  fi
+
+  local apps app themed=0
+  apps=$(flatpak list --app --columns=application 2>/dev/null) || apps=""
+
+  while read -r app; do
+    [[ -n "$app" ]] && _flatpak_uses_gtk3 "$app" || continue
+
+    # An existing GTK_THEME override, system or user, is kept
+    if { flatpak override --system --show "$app"
+         run_as_setup_user flatpak override --user --show "$app"
+       } 2>/dev/null </dev/null | grep '^GTK_THEME=' >/dev/null; then
+      log_info "GTK_THEME already set for ${app}"
+    elif run_as_root flatpak override --system "--env=GTK_THEME=${theme}" "$app" </dev/null; then
+      log_info "${theme} applied to ${app}"
+      themed=$((themed + 1))
+    else
+      log_warn "Could not set the theme for ${app}"
+    fi
+  done <<< "$apps"
+
+  ok "GTK3 Flatpak apps themed: ${themed}"
 }
 
 # -----------------------------------------------------------------------------

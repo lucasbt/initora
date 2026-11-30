@@ -244,6 +244,9 @@ never detected. It now lists everything installed.
 
 ## Current caveats
 
+- **GTK3 Flatpak detection.** It reads linked libraries, so apps that load GTK3
+  only at runtime (Python, for example) are not detected. Set their override
+  with `flatpak override`.
 - **GNOME extensions.** They load after the next login. An extension whose
   package was already installed is not enabled automatically.
 

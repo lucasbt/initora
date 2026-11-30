@@ -112,8 +112,8 @@ Input: `GNOME_TOUCHPAD_TAP_CLICK`, `GNOME_TOUCHPAD_TWO_FINGER_SCROLL`,
 Search: `GNOME_SOFTWARE_SEARCH` (default `false`; removes GNOME Software from
 the overview search without touching other disabled providers).
 
-The default `GNOME_GTK_THEME` is `adw-gtk3-dark`. Existing user configs keep
-their value.
+`FLATPAK_GTK3_THEME` (default `adw-gtk3-dark`; empty disables) applies only to
+Flatpak apps that use GTK3. The system theme stays `GNOME_GTK_THEME`.
 
 Nautilus: `GNOME_NAUTILUS_VIEW`, `GNOME_NAUTILUS_SHOW_HIDDEN`.
 
