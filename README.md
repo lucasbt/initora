@@ -1,5 +1,5 @@
 <div align="center">
-   <img align="center" alt="Initora Logo" src="assets/initora_logo_neon.png" width="40%"/>	
+   <img align="center" alt="Initora Logo" src="assets/initora_logo_stacked.png" width="40%"/>	
 	<p align="center">
      <br />
 		<b>Automated setup • Performance tuned • Ready-to-code</b>
@@ -334,6 +334,7 @@ In both cases, open a new terminal (or `source ~/.local/share/bash-completion/co
 │   └── ...
 └── assets/                # Images and resources
     ├── initora.png
+    ├── initora_logo_stacked.png
     └── wallpaper*.png
 ```
 
