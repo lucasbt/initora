@@ -318,6 +318,7 @@ In both cases, open a new terminal (or `source ~/.local/share/bash-completion/co
 │   └── initora-completion.bash
 ├── data/                  # Data lists for automated installation
 │   ├── flatpak-pkgs.list  # List of Flatpak applications
+│   ├── gnome-extensions.list # GNOME extensions (RPM and UUID)
 │   ├── gnome-settings.list # GSettings configuration list
 │   ├── rpm-pkgs.list      # List of DNF/RPM packages
 │   ├── vscode-extensions.list # VS Code extensions
@@ -361,7 +362,7 @@ Initora is built on a series of specialized scripts located in the `modules/` di
 - **Base Packages:** Installs essentials: Git, curl, wget, GnuPG, Flatpak, fontconfig, FZF, GNOME Keyring, PCI utilities, `switcheroo-control`, and OpenSSL.
 - **Directory Setup:** Creates project-specific directories (`~/.local/share/initora`, `~/.config/initora`, `~/.cache/initora`, `~/.local/bin`, `~/.local/opt`).
 
-> **Secure Boot + NVIDIA:** when Secure Boot is enabled, enroll the akmods MOK key (`sudo mokutil --import /etc/pki/akmods/certs/public_key.der`) and reboot before the NVIDIA driver can load.
+> **Secure Boot + NVIDIA:** when Secure Boot is enabled, initora generates the akmods signing key (if missing) before installing the driver. Enroll it yourself (`sudo mokutil --import /etc/pki/akmods/certs/public_key.der`), reboot, and choose "Enroll MOK" before the NVIDIA driver can load.
 
 ---
 
@@ -378,7 +379,7 @@ Initora is built on a series of specialized scripts located in the `modules/` di
 - **VSCode:** Adds the official Microsoft repository and installs VSCode for system-wide updates.
 - **Bulk RPM Installation:** Reads `data/rpm-pkgs.list` and installs all packages in batch (20+ categories including development, productivity, graphics, office).
 - **Flathub Setup:** Configures Flatpak, removes the duplicate Fedora Flatpak remote, and adds Flathub for sandboxed applications.
-- **Bulk Flatpak Installation:** Reads `data/flatpak-pkgs.list` and installs Flatpak apps (LocalSend, Gradia, Amberol, Extension Manager, Gear Lever, Parabolic, Apostrophe, and Buffer).
+- **Bulk Flatpak Installation:** Reads `data/flatpak-pkgs.list` and installs Flatpak apps (LocalSend, Gradia, Amberol, Extension Manager, Gear Lever, Parabolic, Apostrophe, Buffer, and the adw-gtk3 theme for GTK3 apps).
 - **Font Cache Update:** Refreshes the system font cache after installation.
 
 ---
@@ -441,12 +442,17 @@ Initora is built on a series of specialized scripts located in the `modules/` di
 **What it does:**
 
 **GNOME Settings:**
-- **Theme & Appearance:** Enables dark mode, sets custom GTK/icon themes from configuration.
+- **Theme & Appearance:** Enables dark mode, sets custom GTK/icon themes from configuration (`adw-gtk3-dark` by default).
 - **Night Light:** Enables blue-light reduction on a schedule (6:00 PM – 8:00 AM by default).
 - **Workspace Management:** Configures fixed 3 workspaces (not dynamic), with keyboard shortcuts for fast navigation (`Super+1/2/3`).
 - **Text Scaling:** Applies user-defined text scale for accessibility.
 - **Window Buttons:** Custom button layout (`appmenu:minimize,maximize,close`).
 - **Sleep Timeouts:** Configures AC power (7200s / 2 hours) and battery (1800s / 30 minutes) sleep timeouts for balanced performance and battery life.
+
+**Extensions, Search, and Firefox:**
+- **GNOME Extensions:** Installs the Fedora RPMs in [`data/gnome-extensions.list`](data/gnome-extensions.list) (AppIndicator, Caffeine, Blur My Shell, Just Perfection, User Themes) and enables the newly installed ones; log out and back in to load them. Disable with `INSTALL_GNOME_EXTENSIONS=false`.
+- **Overview Search:** Removes GNOME Software from the search results. Keep it with `GNOME_SOFTWARE_SEARCH=true`.
+- **Firefox Start Page:** Replaces the Fedora start page with `about:home` through `/etc/firefox/policies/policies.json`, only when that file does not exist. Disable with `FIREFOX_RESET_HOMEPAGE=false`.
 
 **Terminal Customization:**
 - **Ptyxis Profile:** Deep configuration including:
@@ -515,6 +521,11 @@ To add new DNF packages, append them to [`data/rpm-pkgs.list`](data/rpm-pkgs.lis
 To add new Flatpak applications, append them to [`data/flatpak-pkgs.list`](data/flatpak-pkgs.list).
 
 **Format:** `remote app_id` (e.g., `flathub org.mozilla.firefox`)
+
+### GNOME Extensions
+Add Fedora extension packages to [`data/gnome-extensions.list`](data/gnome-extensions.list).
+
+**Format:** `package uuid` (e.g., `gnome-shell-extension-dash-to-dock dash-to-dock@micxgx.gmail.com`)
 
 ### GNOME Settings
 Custom GNOME settings can be added to [`data/gnome-settings.list`](data/gnome-settings.list).

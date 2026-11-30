@@ -228,7 +228,24 @@ entries. The IDE now uses its bundled `code.png`, and the desktop app icon is
 extracted from `app.asar` to `initora-icon.png`. Migration `0007` fixes existing
 launchers.
 
+### 24. Secure Boot key missing before the NVIDIA build
+
+**Status:** resolved.
+
+Module 00 only printed the `mokutil --import` command, without making sure the
+akmods key existed. It now generates the key before installing `akmod-nvidia`.
+
+### 25. Flatpak themes reinstalled on every run
+
+**Status:** resolved.
+
+`is_flatpak_installed` listed apps only, so runtimes such as GTK themes were
+never detected. It now lists everything installed.
+
 ## Current caveats
+
+- **GNOME extensions.** They load after the next login. An extension whose
+  package was already installed is not enabled automatically.
 
 - **VS Code format on save.** Only modified lines are formatted. Go, Rust, and
   files without source control are not formatted on save.

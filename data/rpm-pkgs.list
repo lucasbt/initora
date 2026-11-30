@@ -177,6 +177,8 @@ hplip-common
 hplip-libs
 util-linux-user
 fragments
+pdfarranger
+yt-dlp
 
 # Misc
 xorg-x11-font-utils

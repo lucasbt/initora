@@ -31,8 +31,10 @@ sourced by `initora`. They run in numeric order during a full installation.
   - AMD RDNA 1+ → `mesa-va-drivers-freeworld`, and `mesa-vdpau-drivers` where it
     still exists
   - NVIDIA Turing+ → `akmod-nvidia`, `xorg-x11-drv-nvidia-cuda`, `kernel-devel`,
-    `acpid`, and optionally `nvidia-vaapi-driver`; warns about MOK enrollment
-    and module/reboot status.
+    `acpid`, and optionally `nvidia-vaapi-driver`; warns about module/reboot
+    status. With Secure Boot, runs `kmodgenca -a` (only when there is no key)
+    before the driver install and prints the enrollment steps until the key is
+    enrolled.
 - Replaces `ffmpeg-free` with full `ffmpeg`, installs GStreamer/codec packages,
   and prints `vainfo` output when available.
 - Installs base packages including `pciutils` and `switcheroo-control`.
@@ -90,6 +92,13 @@ sourced by `initora`. They run in numeric order during a full installation.
 
 - Applies `data/gnome-settings.list` (theme, fonts, Night Light, workspaces,
   power, touchpad, Nautilus, privacy, Ptyxis, GNOME Software update checks).
+- Installs `adw-gtk3-theme` when `GNOME_GTK_THEME` is an adw-gtk3 variant.
+- Installs the extensions in `data/gnome-extensions.list` and appends the newly
+  installed ones to `org.gnome.shell enabled-extensions`.
+- Appends GNOME Software to the disabled search providers
+  (`GNOME_SOFTWARE_SEARCH=false`).
+- Creates `/etc/firefox/policies/policies.json` (start page `about:home`) only
+  when missing (`FIREFOX_RESET_HOMEPAGE`).
 - Adds custom keybindings: `Super+T` for Ptyxis and `Super+Print` for Gradia.
 - Configures the default Ptyxis profile (palette, font, scrollback, opacity).
 - **LocalSearch:** enabled by default by resetting Tracker3 Miner.Files keys to

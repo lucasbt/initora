@@ -1,0 +1,11 @@
+# =============================================================================
+# data/gnome-extensions.list — Extensões GNOME (pacotes RPM do Fedora)
+# Formato: pacote uuid
+# Linhas com # são comentários.
+# Apenas extensões recém-instaladas são ativadas.
+# =============================================================================
+gnome-shell-extension-appindicator     appindicatorsupport@rgcjonas.gmail.com
+gnome-shell-extension-caffeine         caffeine@patapon.info
+gnome-shell-extension-blur-my-shell    blur-my-shell@aunetx
+gnome-shell-extension-just-perfection  just-perfection-desktop@just-perfection
+gnome-shell-extension-user-theme       user-theme@gnome-shell-extensions.gcampax.github.com
