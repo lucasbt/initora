@@ -7,7 +7,8 @@ root of the `gh-pages` branch, so merging into that branch publishes the site.
 
 | File | Purpose |
 | :--- | :--- |
-| `index.html` | The whole page, including the EN/PT dictionary and its scripts |
+| `index.html` | The page markup and its interaction scripts |
+| `i18n.js` | EN/PT dictionary and language switching |
 | `styles.css` | Dark purple theme and responsive rules |
 | `assets/` | Logos, icons, favicon (separate copies from `main`) |
 | `_config.yml` | `theme: null`; excludes `AGENTS.md` from the site |
@@ -57,7 +58,7 @@ internal documentation do not need a page update.
   external dependency (Google Fonts is the only one; see
   [Fonts, icons, and wordmark](#fonts-icons-and-wordmark)).
 - Translatable text carries `data-i18n="section.key"`. Every key exists in both
-  `translations.en` and `translations.pt`; remove unused keys. `meta.title` and
+  `translations.en` and `translations.pt` in `i18n.js`; remove unused keys. `meta.title` and
   `common.copied` are also read by the scripts.
 - The HTML default text is English and identical to the `en` entry.
 - `applyTranslations` replaces `innerHTML`: keep nested markup such as `<code>`
@@ -69,7 +70,8 @@ internal documentation do not need a page update.
 - Use `.alt` for sections with the secondary background. Reuse `.feature-card`,
   `.doc-card`, `.guidelines-list`, `.code-block`, and `.badge` before adding
   classes.
-- After changing `styles.css`, increment `styles.css?v=N` in `index.html`.
+- After changing `styles.css` or `i18n.js`, increment its `?v=N` in
+  `index.html`.
 
 ## Fonts, icons, and wordmark
 
