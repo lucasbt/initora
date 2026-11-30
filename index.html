@@ -56,7 +56,7 @@
     </script>
 
     <!-- i18n: dicionário de traduções e lógica de troca de idioma -->
-    <script src="i18n.js?v=1"></script>
+    <script src="i18n.js?v=2"></script>
 </head>
 <body>
     <header>
@@ -172,7 +172,7 @@
                             <li data-i18n="requirements.gpu.i1"><strong>Intel</strong> Gen12+ (11th gen or newer): <code>intel-media-driver</code>. Older GPUs work without hardware video acceleration.</li>
                             <li data-i18n="requirements.gpu.i2"><strong>AMD</strong> RDNA 1+ (RX 5000 or newer): Mesa VA-API drivers from RPM Fusion</li>
                             <li data-i18n="requirements.gpu.i3"><strong>NVIDIA</strong> Turing+ (RTX 20 or newer): <code>akmod-nvidia</code>, CUDA libraries, and VA-API</li>
-                            <li data-i18n="requirements.gpu.i4">With Secure Boot enabled, enroll the akmods key (<code>sudo mokutil --import /etc/pki/akmods/certs/public_key.der</code>) and reboot</li>
+                            <li data-i18n="requirements.gpu.i4">With Secure Boot enabled, initora creates the akmods key if missing; enroll it yourself (<code>sudo mokutil --import /etc/pki/akmods/certs/public_key.der</code>), reboot, and choose "Enroll MOK"</li>
                         </ul>
                     </div>
                 </div>
@@ -293,13 +293,15 @@ bash bootstrap.sh</code></pre>
                             <p data-i18n="modules.m30.desc">GNOME settings, terminal, search, and fonts.</p>
                         </summary>
                         <ul class="guidelines-list">
-                            <li data-i18n="modules.m30.i1">Dark theme, Papirus icons, Inter and JetBrains Mono fonts, and initora wallpaper</li>
+                            <li data-i18n="modules.m30.i1">Dark theme (adw-gtk3 for GTK3 apps), Papirus icons, Inter and JetBrains Mono fonts, and initora wallpaper</li>
                             <li data-i18n="modules.m30.i2">Night Light, three fixed workspaces, window buttons, power, touchpad, Files, and privacy settings</li>
                             <li data-i18n="modules.m30.i3"><code>Super+T</code> opens the terminal, <code>Super+Print</code> annotates a screenshot, <code>Super+1…4</code> switches workspaces</li>
                             <li data-i18n="modules.m30.i4">Ptyxis profile: palette, scrollback, and login shell; asterisks while typing the <code>sudo</code> password</li>
-                            <li data-i18n="modules.m30.i5">File indexing for GNOME search, and no automatic GNOME Software update checks</li>
+                            <li data-i18n="modules.m30.i5">File indexing for GNOME search, no GNOME Software results in the overview, and no automatic update checks</li>
                             <li data-i18n="modules.m30.i6">Hack, Meslo, Source Code Pro, Ubuntu Mono, and IBM Plex Mono Nerd Fonts, plus Microsoft core fonts</li>
                             <li data-i18n="modules.m30.i7">Optional wallpaper collection: it asks first, and the default answer is no</li>
+                            <li data-i18n="modules.m30.i8">AppIndicator, Caffeine, Blur My Shell, Just Perfection, and User Themes extensions; newly installed ones are enabled and load after the next login</li>
+                            <li data-i18n="modules.m30.i9">Firefox start page replaced by <code>about:home</code> through a system policy, only if no policy file exists</li>
                         </ul>
                     </details>
                     <details class="module-item">
@@ -390,6 +392,7 @@ bash bootstrap.sh</code></pre>
                             <li><span>Apostrophe · Buffer · Parabolic</span><span class="badge">Flatpak</span></li>
                             <li><span>Extension Manager · Gear Lever</span><span class="badge">Flatpak</span></li>
                             <li><span>Flatseal · GNOME Tweaks · dconf Editor</span><span class="badge">RPM</span></li>
+                            <li><span>PDF Arranger</span><span class="badge">RPM</span></li>
                         </ul>
                     </div>
                     <div class="doc-card">
@@ -398,7 +401,7 @@ bash bootstrap.sh</code></pre>
                             <li><span>fzf · ripgrep · fd · bat · lsd</span><span class="badge">RPM</span></li>
                             <li><span>htop · btop · ncdu · duf</span><span class="badge">RPM</span></li>
                             <li><span>jq · yq · HTTPie · tldr</span><span class="badge">RPM</span></li>
-                            <li><span>tmux · stow · fastfetch</span><span class="badge">RPM</span></li>
+                            <li><span>tmux · stow · fastfetch · yt-dlp</span><span class="badge">RPM</span></li>
                             <li><span>nmap · iperf3 · traceroute</span><span class="badge">RPM</span></li>
                             <li><span>Oh My Posh</span><span class="badge">RPM</span></li>
                         </ul>
@@ -532,6 +535,8 @@ initora install -m 20 -m 40        # the same idea with flags</code></pre>
                             <li><code>INSTALL_OPENCODE_DESKTOP</code><span data-i18n="config.t14">OpenCode Desktop</span></li>
                             <li><code>INSTALL_ANTIGRAVITY_APPS</code><span data-i18n="config.t15">Antigravity IDE and Desktop</span></li>
                             <li><code>INSTALL_MICROSOFT_FONTS</code><span data-i18n="config.t18">Microsoft core fonts</span></li>
+                            <li><code>INSTALL_GNOME_EXTENSIONS</code><span data-i18n="config.t19">GNOME extensions</span></li>
+                            <li><code>FIREFOX_RESET_HOMEPAGE</code><span data-i18n="config.t20">Firefox start page policy</span></li>
                             <li><code>INSTALL_WALLPAPERS</code><span data-i18n="config.t16">Offer the wallpaper collection</span></li>
                             <li><code>LOCALSEARCH_ENABLE_FILES</code><span data-i18n="config.t17">File indexing for search</span></li>
                         </ul>
@@ -543,7 +548,7 @@ initora install -m 20 -m 40        # the same idea with flags</code></pre>
                             <li data-i18n="config.custom.i2">Pin versions, for example <code>MISE_NODE_VERSION=22</code></li>
                             <li data-i18n="config.custom.i3">Add RPM packages in <code>data/rpm-pkgs.list</code></li>
                             <li data-i18n="config.custom.i4">Add Flatpaks (<code>remote app_id</code>) in <code>data/flatpak-pkgs.list</code></li>
-                            <li data-i18n="config.custom.i5">Add GNOME settings in <code>data/gnome-settings.list</code> and VS Code extensions in <code>data/vscode-extensions.list</code></li>
+                            <li data-i18n="config.custom.i5">Add GNOME settings in <code>data/gnome-settings.list</code>, GNOME extensions in <code>data/gnome-extensions.list</code>, and VS Code extensions in <code>data/vscode-extensions.list</code></li>
                             <li data-i18n="config.custom.i6">Create new modules as <code>modules/NN-name.sh</code></li>
                             <li data-i18n="config.custom.i7">Changes to files inside the installation directory are discarded by <code>initora update</code> (it asks first). Keep lasting changes in a fork.</li>
                         </ul>
