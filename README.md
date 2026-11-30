@@ -443,7 +443,7 @@ Initora is built on a series of specialized scripts located in the `modules/` di
 
 **GNOME Settings:**
 - **Theme & Appearance:** Enables dark mode, sets custom GTK/icon themes from configuration.
-- **GTK3 Flatpak Theme:** Applies `adw-gtk3-dark` only to Flatpak apps that still use GTK3, through a per-app `GTK_THEME` override (existing overrides are kept). Re-run the module after installing new ones. Change or disable with `FLATPAK_GTK3_THEME`.
+- **GTK3 Flatpak Theme:** Applies `adw-gtk3-dark` only to Flatpak apps that still use GTK3, through a per-app `GTK_THEME` override (existing overrides are kept). When an app set by initora stops using GTK3, the next run removes that override. Re-run the module after installing new ones. Change or disable with `FLATPAK_GTK3_THEME`.
 - **Night Light:** Enables blue-light reduction on a schedule (6:00 PM – 8:00 AM by default).
 - **Workspace Management:** Configures fixed 3 workspaces (not dynamic), with keyboard shortcuts for fast navigation (`Super+1/2/3`).
 - **Text Scaling:** Applies user-defined text scale for accessibility.
