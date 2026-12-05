@@ -35,9 +35,9 @@ jobs:
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
-          # If it's a documentation branch, we can skip creating the release
-          if [[ "$SOURCE_BRANCH" =~ ^(docs|documentation)/ ]]; then
-            echo "Documentation PR detected. Skipping Tag/Release creation."
+          # Documentation and CI branches change nothing users receive: no release
+          if [[ "$SOURCE_BRANCH" =~ ^(docs|documentation|ci)/ ]]; then
+            echo "Documentation or CI PR detected. Skipping Tag/Release creation."
             exit 0
           fi
 

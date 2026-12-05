@@ -158,4 +158,5 @@ only when it has something to change.
 - `.github/workflows/validate-branch.yml` enforces branch prefixes.
 - `.github/workflows/bump-pr-version.yml` bumps `version` on PRs.
 - `.github/workflows/release.yml` creates the tag and GitHub Release after a
-  merge. Documentation branches skip both the bump and the release.
+  merge. Documentation and CI branches (`docs/`, `documentation/`, `ci/`) skip
+  both the bump and the release.
