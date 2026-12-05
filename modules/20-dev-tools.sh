@@ -999,7 +999,19 @@ _install_dbeaver() {
         log_info "Using cached RPM: $rpm_file"
     fi
 
+    # The vendor %post runs `ln -s` without -f, so on upgrade it fails with
+    # "File exists" before the old package is removed. Drop the old link first;
+    # the new package recreates it.
+    if is_rpm_installed dbeaver-ce && [[ -L /usr/bin/dbeaver ]]; then
+        run_as_root rm -f /usr/bin/dbeaver
+    fi
+
     dnf_install "$rpm_file"
+
+    # Repair installs left without the launcher by an earlier failed upgrade.
+    if [[ ! -e /usr/bin/dbeaver && -x /usr/share/dbeaver-ce/dbeaver ]]; then
+        run_as_root ln -s /usr/share/dbeaver-ce/dbeaver /usr/bin/dbeaver
+    fi
 
     ok "DBeaver installed/updated to ${github_version}"
 }
