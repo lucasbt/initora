@@ -229,16 +229,22 @@ _install_ai_cli_tools() {
 _install_antigravity_cli() {
   step "Installing/Updating Antigravity"
 
-  # Executa a instalação no contexto do usuário correto
-  run_as_setup_user bash -c '
-    CURRENT=$(agy --version 2>/dev/null || echo "none")
-    echo "Current version: $CURRENT"
-    echo "Fetching and running installer..."
+  local user_home="${SETUP_HOME:-$HOME}"
+  local binary="${user_home}/.local/bin/agy"
 
-    # Executa o instalador oficial do Antigravity
+  # The official installer exits as soon as it sees an existing binary, which
+  # makes "curl | bash" print "Failed writing body". The CLI updates itself.
+  if [[ -x "$binary" ]]; then
+    log_info "Antigravity CLI installed: $(run_as_setup_user "$binary" --version 2>/dev/null || echo unknown)"
+    skip "Antigravity CLI updates itself in the background"
+    return 0
+  fi
+
+  # Run in the setup user's context
+  run_as_setup_user bash -c '
     curl -fsSL https://antigravity.google/cli/install.sh | bash
   ' || {
-    log_error "Failed to install/update Antigravity"
+    log_error "Failed to install Antigravity"
     return 1
   }
 
@@ -262,8 +268,9 @@ _install_opencode() {
     log_info "OpenCode installed: $CURRENT"
     log_info "Checking updates..."
 
-    run_as_setup_user "$binary" upgrade --check 2>/dev/null || true
-    run_as_setup_user "$binary" upgrade 2>/dev/null || true
+    # "upgrade --check" is not a valid flag: opencode prints its help instead.
+    run_as_setup_user "$binary" upgrade 2>&1 || \
+      log_warn "OpenCode update failed — continuing."
 
     return 0
   fi

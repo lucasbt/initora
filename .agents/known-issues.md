@@ -252,6 +252,16 @@ The Antigravity page advertised an IDE URL that returned 404, and
 Antigravity app logs a warning and the other app and the rest of the module
 continue; rerun `initora install dev-tools` to retry.
 
+### 27. Noisy re-runs of the AI CLI installers
+
+**Status:** resolved.
+
+- The Antigravity installer exits as soon as it finds `agy`, so `curl | bash`
+  printed `curl: Failed writing body`. The module now skips the installer when
+  `agy` exists; the CLI updates itself.
+- `opencode upgrade --check` is not a valid flag and printed the help text. The
+  module now runs `opencode upgrade` alone and warns if it fails.
+
 ## Current caveats
 
 - **GTK3 Flatpak detection.** It reads linked libraries, so apps that load GTK3
