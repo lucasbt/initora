@@ -306,6 +306,11 @@ continue; rerun `initora install dev-tools` to retry.
   `[skip ci]`, and the source branch should be kept until the `Automated
   Release` run finishes; deleting it at once may drop the run. If a release is
   missing, create it by hand with `gh release create` at the bump commit.
+- **Two PRs merged back to back.** Both branches bump from the same `main`, so
+  they carry the same version. The first one creates the release; for the
+  second, `release.yml` logs a warning and skips instead of failing on the
+  existing tag. Merge one PR, wait for its release, and let the other re-bump
+  to get a separate release.
 - **Bump commit and workflow approval.** A bump pushed by `github-actions[bot]`
   re-triggers the PR workflows as `action_required`, waiting for a maintainer to
   approve. `bump-pr-version.yml` pushes with the `RELEASE_BOT_TOKEN` secret (a
