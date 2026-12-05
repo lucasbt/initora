@@ -103,7 +103,9 @@ sourced by `initora`. They run in numeric order during a full installation.
 - Creates `/etc/firefox/policies/policies.json` (start page `about:home`) only
   when missing (`FIREFOX_RESET_HOMEPAGE`).
 - Adds custom keybindings: `Super+T` for Ptyxis and `Super+Print` for Gradia.
-- Configures the default Ptyxis profile (palette, font, scrollback, opacity).
+- Configures the default Ptyxis profile (palette, scrollback, opacity) and the
+  terminal font: by default it follows the system monospace font
+  (`use-system-font`).
 - **LocalSearch:** enabled by default by resetting Tracker3 Miner.Files keys to
   upstream defaults. Set `LOCALSEARCH_ENABLE_FILES=false` to disable indexing.
 - Installs Nerd Fonts that are not packaged as RPMs:

@@ -458,7 +458,7 @@ Initora is built on a series of specialized scripts located in the `modules/` di
 **Terminal Customization:**
 - **Ptyxis Profile:** Deep configuration including:
   - Color palette (Tomorrow Night Bright — professional, eye-friendly; customizable)
-  - Font (JetBrains Mono 12 by default, customizable)
+  - Font (follows the system monospace font by default; set `PTYXIS_USE_SYSTEM_FONT=false` and `PTYXIS_FONT_NAME` for a custom one)
   - Scrollback history (10,000 lines)
   - Bold-is-bright and login-shell settings
 - **Custom Keybindings:**

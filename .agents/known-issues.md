@@ -262,6 +262,16 @@ continue; rerun `initora install dev-tools` to retry.
 - `opencode upgrade --check` is not a valid flag and printed the help text. The
   module now runs `opencode upgrade` alone and warns if it fails.
 
+### 28. Ptyxis did not follow the system font
+
+**Status:** resolved.
+
+`PTYXIS_USE_SYSTEM_FONT` had no effect: the module wrote `font-name` to the
+profile schema, which has no such key (the error was hidden), and never set
+`use-system-font`, which lives in the global `org.gnome.Ptyxis` schema. It now
+writes both keys there. Existing installations get the fix by rerunning
+`initora install desktop`.
+
 ## Current caveats
 
 - **GTK3 Flatpak detection.** It reads linked libraries, so apps that load GTK3

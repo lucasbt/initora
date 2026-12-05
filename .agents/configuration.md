@@ -133,6 +133,10 @@ Profile-level: `PTYXIS_PALETTE`, `PTYXIS_USE_SYSTEM_FONT`,
 `PTYXIS_FONT_NAME`, `PTYXIS_SCROLLBACK_LINES`, `PTYXIS_OPACITY`,
 `PTYXIS_BOLD_IS_BRIGHT`, `PTYXIS_LOGIN_SHELL`.
 
+`PTYXIS_USE_SYSTEM_FONT` (default `true`) and `PTYXIS_FONT_NAME` are written to
+the global `org.gnome.Ptyxis` schema (`use-system-font`, `font-name`), not to
+the profile. The font name is applied only when `PTYXIS_USE_SYSTEM_FONT=false`.
+
 ## Performance
 
 | Variable | Default | Notes |

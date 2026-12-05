@@ -354,13 +354,23 @@ _configure_ptyxis_profile() {
   _ptyxis_set "bold-is-bright" "${PTYXIS_BOLD_IS_BRIGHT:-true}"
   _ptyxis_set "login-shell" "${PTYXIS_LOGIN_SHELL:-true}"
 
-  if [[ "${PTYXIS_USE_SYSTEM_FONT:-false}" == "false" ]]; then
-    _ptyxis_set "font-name" "'${PTYXIS_FONT_NAME:-JetBrains Mono 12}'"
+  # use-system-font and font-name belong to the global org.gnome.Ptyxis schema;
+  # the profile schema has neither key, so _ptyxis_set cannot write them.
+  _ptyxis_global_set() {
+    gsettings set org.gnome.Ptyxis "$1" "$2" 2>/dev/null || \
+    _run_as_user "$user" dconf write "/org/gnome/Ptyxis/$1" "$2" 2>/dev/null || true
+  }
+
+  if [[ "${PTYXIS_USE_SYSTEM_FONT:-true}" == "true" ]]; then
+    _ptyxis_global_set "use-system-font" "true"
+  else
+    _ptyxis_global_set "use-system-font" "false"
+    _ptyxis_global_set "font-name" "'${PTYXIS_FONT_NAME:-JetBrains Mono 12}'"
   fi
 
   sudo grep -q '^Defaults[[:space:]]\+pwfeedback' /etc/sudoers || sudo EDITOR='tee -a' visudo <<< 'Defaults pwfeedback' >> /dev/null
 
-  unset -f _ptyxis_set
+  unset -f _ptyxis_set _ptyxis_global_set
   ok "Ptyxis terminal profile configured"
 }
 
