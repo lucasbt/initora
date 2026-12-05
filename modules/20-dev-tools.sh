@@ -1531,10 +1531,14 @@ _install_antigravity_apps() {
     return 1
   fi
 
+  # The vendor page can advertise a broken link for one app (404). Keep going
+  # so one bad download does not block the other app or the rest of the module.
   _install_antigravity_tarball "Antigravity IDE" "$ide_url" \
-    "/opt/antigravity-ide" "antigravity-ide"
+    "/opt/antigravity-ide" "antigravity-ide" \
+    || log_warn "Antigravity IDE was not installed; run 'initora install dev-tools' later to retry"
   _install_antigravity_tarball "Antigravity Desktop" "$desktop_url" \
-    "/opt/antigravity-desktop" "antigravity-desktop"
+    "/opt/antigravity-desktop" "antigravity-desktop" \
+    || log_warn "Antigravity Desktop was not installed; run 'initora install dev-tools' later to retry"
 }
 
 # =============================================================================
