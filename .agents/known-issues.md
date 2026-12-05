@@ -242,6 +242,16 @@ akmods key existed. It now generates the key before installing `akmod-nvidia`.
 `is_flatpak_installed` listed apps only, so runtimes such as GTK themes were
 never detected. It now lists everything installed.
 
+### 26. Broken vendor download link aborted module 20
+
+**Status:** resolved.
+
+The Antigravity page advertised an IDE URL that returned 404, and
+`cached_download` saved the HTML error page as the tarball. It now uses
+`curl -f` into a `.part` file, so an HTTP error leaves nothing behind. A failed
+Antigravity app logs a warning and the other app and the rest of the module
+continue; rerun `initora install dev-tools` to retry.
+
 ## Current caveats
 
 - **GTK3 Flatpak detection.** It reads linked libraries, so apps that load GTK3
@@ -270,8 +280,9 @@ never detected. It now lists everything installed.
 - **KVM groups require a reboot.** Lingering keeps user services running across
   a logout, so they keep the old groups.
 - **Dynamic vendor pages.** Android Studio and Antigravity downloads are scraped
-  from official pages. If a vendor changes its HTML, the installer logs an
-  error instead of falling back to a pinned version.
+  from official pages. If a vendor changes its HTML or advertises a dead link,
+  the installer logs an error or warning instead of falling back to a pinned
+  version.
 - **User config is not migrated.** If a user config still contains obsolete
   variables (for example `ENABLE_SSD_TRIM` or `LOCALSEARCH_DISABLE_*`), they
   are simply ignored. Remove them manually with `initora config`.
