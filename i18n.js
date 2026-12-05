@@ -208,6 +208,7 @@ const translations = {
         "footer.maintained": "Maintained by",
         "footer.license": "MIT License",
         "footer.releases": "Releases",
+        "footer.latest": "Latest",
     },
     pt: {
         "meta.title": "Initora - Bootstrap Automatizado para Fedora Workstation",
@@ -417,6 +418,7 @@ const translations = {
         "footer.maintained": "Mantido por",
         "footer.license": "Licença MIT",
         "footer.releases": "Versões",
+        "footer.latest": "Última",
     }
 };
 
