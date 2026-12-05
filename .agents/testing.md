@@ -92,6 +92,10 @@ initora list
 initora doctor
 initora log --list
 
+# In a terminal each log line is colored by level; piped output and NO_COLOR
+# must contain no escape sequences
+initora log 1 | grep -c $'\x1b' || true     # expect 0
+
 # Usage errors must fail with exit 2 before any sudo/module execution
 initora install -m 20,30; echo "exit=$?"
 initora install </dev/null; echo "exit=$?"

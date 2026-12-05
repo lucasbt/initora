@@ -111,6 +111,8 @@ jobs:
           expect 0 list
           expect 0 log
           grep -q 'previous run' /tmp/initora-out.txt
+          # Piped output stays plain: the level colors are for terminals only
+          ! grep -q "$(printf '\033')" /tmp/initora-out.txt
 
           # Migrations on a clean system: no sudo, .bashrc untouched, all recorded
           cp "$HOME/.bashrc" /tmp/bashrc.before

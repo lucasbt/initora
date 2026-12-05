@@ -697,6 +697,37 @@ _cmd_config() {
 # log
 # =============================================================================
 
+# Colors each log line by its level with the colors the terminal output uses
+# (INFO dim, DONE/OK green, WARN orange, ERROR red, STEP magenta, SKIP cyan).
+# Section banners are blue; lines without a level (command output) stay plain.
+_log_colorize() {
+  awk \
+    -v reset="$(printf '%b' "$CLR_RESET")" \
+    -v info="$(printf '%b' "$CLR_DIM")" \
+    -v done_="$(printf '%b' "$CLR_GREEN")" \
+    -v warn="$(printf '%b' "$CLR_ORANGE")" \
+    -v err="$(printf '%b' "$CLR_RED")" \
+    -v step="$(printf '%b' "$CLR_BOLD$CLR_MAGENTA")" \
+    -v ok_="$(printf '%b' "$CLR_BOLD$CLR_GREEN")" \
+    -v skip="$(printf '%b' "$CLR_BOLD$CLR_CYAN")" \
+    -v banner="$(printf '%b' "$CLR_BOLD$CLR_BLUE")" '
+    BEGIN {
+      c["INFO"] = info; c["DONE"] = done_; c["WARN"] = warn; c["ERROR"] = err
+      c["STEP"] = step; c["OK"] = ok_; c["SKIP"] = skip
+    }
+    {
+      color = ""
+      if ($0 ~ /^\[[^]]+\] [A-Z]+ /) {
+        split($0, f, " ")
+        color = c[f[3]]
+      } else if ($0 ~ /^\[[^]]+\] (=+|   )/) {
+        color = banner
+      }
+      if (color != "") print color $0 reset; else print $0
+      fflush()
+    }'
+}
+
 _cmd_log() {
   local list=false follow=false index=""
 
@@ -755,10 +786,22 @@ _cmd_log() {
 
   local file="${files[index - 1]}"
 
+  # CLR_RESET is empty when NO_COLOR is set or stdout is not a terminal
+  local colorize=false
+  [[ -n "$CLR_RESET" ]] && colorize=true
+
   if [[ "$follow" == "true" ]]; then
-    tail -n 50 -f "$file"
+    if [[ "$colorize" == "true" ]]; then
+      tail -n 50 -f "$file" | _log_colorize
+    else
+      tail -n 50 -f "$file"
+    fi
   elif [[ -t 1 ]] && has_cmd less; then
-    less +G "$file"
+    if [[ "$colorize" == "true" ]]; then
+      _log_colorize < "$file" | less -R +G
+    else
+      less +G "$file"
+    fi
   else
     cat "$file"
   fi
@@ -1227,7 +1270,9 @@ Usage:
   initora log -l|--list
 
 View execution logs. Each install, update and migrate run has its own file;
-the last ${LOG_KEEP} are kept in ${CACHE_DIR}/logs.
+the last ${LOG_KEEP} are kept in ${CACHE_DIR}/logs. In a terminal, each line is
+colored by its level (ERROR, WARN, STEP, ...); piped output and NO_COLOR stay
+plain.
 
 Arguments:
   N                 Open the N-th most recent log (1 = latest, the default)
