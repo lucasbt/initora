@@ -242,6 +242,10 @@ initora log --follow         # Watch a running installation from another termina
 initora log | grep ERROR     # Plain output when piped
 ```
 
+In a terminal each line is colored by its level, with the same colors as the
+installer output (`ERROR` red, `WARN` orange, `STEP` magenta, `OK`/`DONE` green,
+`SKIP` cyan, `INFO` dim). Piped output and `NO_COLOR` stay plain.
+
 ### uninstall
 
 ```bash
