@@ -15,10 +15,10 @@ jobs:
           echo "Validating branch: $SOURCE_BRANCH"
           
           # Regular expression with allowed prefixes
-          PATTERN="^(feature|feat|bugfix|fix|hotfix|major|minor|release|docs|documentation|chore)/.+$"
+          PATTERN="^(ci|feature|feat|bugfix|fix|hotfix|major|minor|release|docs|documentation|chore)/.+$"
           
           if [[ ! "$SOURCE_BRANCH" =~ $PATTERN ]]; then
-            echo "::error::Invalid branch name! The branch '$SOURCE_BRANCH' must start with one of the following prefixes followed by a slash (/): feature/, feat/, bugfix/, fix/, hotfix/, major/, minor/, release/, docs/, documentation/, chore/"
+            echo "::error::Invalid branch name! The branch '$SOURCE_BRANCH' must start with one of the following prefixes followed by a slash (/): ci/, feature/, feat/, bugfix/, fix/, hotfix/, major/, minor/, release/, docs/, documentation/, chore/"
             exit 1
           fi
           echo "Valid branch name!"
