@@ -85,5 +85,6 @@ Because the version bump happens **as part of the merge**, the `version` file, t
 
 - [ ] Branch name starts with a valid prefix (`major/`, `release/`, `feature/`, `feat/`, `minor/`, `bugfix/`, `fix/`, `hotfix/`, `chore/`, `ci/`, `docs/`, `documentation/`)
 - [ ] Branch name uses only lowercase letters, numbers, `-`, `_`, and `/`
+- [ ] `bash -n`, `shellcheck -x -S warning`, and `actionlint` pass locally (see [`.agents/testing.md`](.agents/testing.md))
 - [ ] Target branch is `main` (page changes target `gh-pages`)
 - [ ] The project page is still accurate, or a `gh-pages` pull request updates it

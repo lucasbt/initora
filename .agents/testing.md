@@ -42,6 +42,32 @@ packages and modify the system.
 
 ## Local validation
 
+### Installing the linters
+
+`shellcheck` and `actionlint` must be on `PATH` before opening a PR.
+
+```bash
+# ShellCheck is in the Fedora repositories
+sudo dnf install ShellCheck
+
+# actionlint is not: download the release binary without sudo
+v=$(gh api repos/rhysd/actionlint/releases/latest --jq .tag_name)
+gh release download "$v" -R rhysd/actionlint -D /tmp/actionlint \
+  -p "actionlint_${v#v}_linux_amd64.tar.gz" -p "actionlint_${v#v}_checksums.txt"
+(cd /tmp/actionlint && grep linux_amd64.tar.gz ./*checksums.txt | sha256sum -c - \
+  && tar -xzf ./*linux_amd64.tar.gz actionlint \
+  && install -m 0755 actionlint ~/.local/bin/actionlint)
+```
+
+Without `sudo`, the ShellCheck release binary can be installed to
+`~/.local/bin` the same way (it publishes no checksum file).
+
+### Before every pull request
+
+Run the static checks below on the branch and report the result in the PR
+description. CI repeats them, but a failure found locally costs no extra bump
+or approval round.
+
 ### Static checks
 
 ```bash

@@ -156,7 +156,10 @@ to `main`.
    (`feature/`, `fix/`, `chore/`, `ci/`, `docs/`, `major/`, ...). The prefix decides
    the version bump; see `CONTRIBUTING.md`.
 3. **Commit.** Run the safety checklist below and write Conventional Commits
-   messages (`feat:`, `fix:`, `docs:`, `chore:`).
+   messages (`feat:`, `fix:`, `docs:`, `chore:`). Before opening the PR, run
+   `bash -n`, `shellcheck`, and `actionlint` on the branch (see
+   `.agents/testing.md`) and state the result in the PR description. Do not
+   leave this to CI; if a tool is missing, install it first.
 4. **Pull request.** Push the branch and open a PR into `main`, unless one is
    already open for it. The PR runs CI and is the only way to promote changes to
    `main` and trigger the release pipeline.
@@ -170,8 +173,9 @@ change calls for one.
 ## Safety checklist before committing
 
 - [ ] `bash -n` passes for every changed shell file.
-- [ ] `shellcheck -x -S warning` passes.
-- [ ] `actionlint` passes for workflow changes.
+- [ ] `shellcheck -x -S warning` passes (full command under Common commands).
+- [ ] `actionlint` passes. Run both linters on every branch before the PR, even
+      for documentation-only changes; they are fast.
 - [ ] New config variables have defaults in `initora-default.config` and are
       documented in `.agents/configuration.md`.
 - [ ] New packages exist in Fedora/RPM Fusion or are installed by a vendor
