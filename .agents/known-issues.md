@@ -280,3 +280,8 @@ never detected. It now lists everything installed.
 - **Module functions share one shell.** Avoid generic function names that could
   collide across modules; prefix private helpers with `_` and a module-specific
   name when in doubt.
+- **Release workflow and branch deletion.** `release.yml` runs on
+  `pull_request` `closed`. The `Bump Version on PR` commit must not contain
+  `[skip ci]`, and the source branch should be kept until the `Automated
+  Release` run finishes; deleting it at once may drop the run. If a release is
+  missing, create it by hand with `gh release create` at the bump commit.
