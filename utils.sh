@@ -490,7 +490,12 @@ cached_download() {
 
     if [ ! -f "$output" ]; then
         log_info "Downloading $(basename "$output")"
-        curl -L "$url" -o "$output"
+        # -f: an HTTP error must fail instead of saving the error page
+        if ! curl -fL "$url" -o "${output}.part"; then
+            rm -f "${output}.part"
+            return 1
+        fi
+        mv "${output}.part" "$output"
     else
         log_info "Using cached $(basename "$output")"
     fi
