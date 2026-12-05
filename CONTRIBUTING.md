@@ -25,7 +25,7 @@ Every pull request into `main` must come from a branch that starts with one of t
 |---|---|---|
 | `major/`, `release/` | **MAJOR** | Changes that break backward compatibility or official releases |
 | `feature/`, `feat/`, `minor/` | **MINOR** | New functionality, non-breaking features |
-| `bugfix/`, `fix/`, `hotfix/`, `chore/` | **PATCH** | Bug fixes, small adjustments, maintenance tasks |
+| `bugfix/`, `fix/`, `hotfix/`, `chore/`, `ci/` | **PATCH** | Bug fixes, small adjustments, maintenance and CI/workflow tasks |
 | `docs/`, `documentation/` | **NONE** | Documentation updates only (skips version bump and release) |
 
 **Examples:**
@@ -79,7 +79,7 @@ Because the version bump happens **as part of the merge**, the `version` file, t
 
 ## Summary checklist before opening a PR
 
-- [ ] Branch name starts with a valid prefix (`major/`, `release/`, `feature/`, `feat/`, `minor/`, `bugfix/`, `fix/`, `hotfix/`, `chore/`, `docs/`, `documentation/`)
+- [ ] Branch name starts with a valid prefix (`major/`, `release/`, `feature/`, `feat/`, `minor/`, `bugfix/`, `fix/`, `hotfix/`, `chore/`, `ci/`, `docs/`, `documentation/`)
 - [ ] Branch name uses only lowercase letters, numbers, `-`, `_`, and `/`
 - [ ] Target branch is `main` (page changes target `gh-pages`)
 - [ ] The project page is still accurate, or a `gh-pages` pull request updates it

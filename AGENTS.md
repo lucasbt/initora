@@ -152,7 +152,7 @@ to `main`.
    deleted on the remote) and the change belongs to it. Otherwise create a new
    one from an up-to-date `origin/main`.
 2. **Name.** Use a semantic prefix accepted by `Validate Branch Name`
-   (`feature/`, `fix/`, `chore/`, `docs/`, `major/`, ...). The prefix decides
+   (`feature/`, `fix/`, `chore/`, `ci/`, `docs/`, `major/`, ...). The prefix decides
    the version bump; see `CONTRIBUTING.md`.
 3. **Commit.** Run the safety checklist below and write Conventional Commits
    messages (`feat:`, `fix:`, `docs:`, `chore:`).
