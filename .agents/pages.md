@@ -50,6 +50,9 @@ internal documentation do not need a page update.
   maintainer decision.
 - Do not write the version number or counts that change often, such as the number
   of packages. Link to the releases page and `data/` instead.
+  The one exception is the footer's "Latest" version: it is not written in the
+  HTML but read at page load from the GitHub releases API (cached in
+  `sessionStorage`, hidden on failure), so it cannot go stale.
 - The `apps` section lists highlights, not every package.
 
 ## Markup, translations, and style
