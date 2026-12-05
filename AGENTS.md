@@ -123,7 +123,8 @@ modules are separated by spaces; comma-separated lists such as `-m 20,30` are
     non-zero when a change fails.
 13. **Versioning.** Never edit `version` manually in a feature PR. The
     `Bump Version on PR` workflow bumps it based on the branch prefix.
-    Documentation branches (`docs/`, `documentation/`) do not bump or release.
+    Documentation and CI branches (`docs/`, `documentation/`, `ci/`) do not bump
+    or release.
 14. **Language runtimes.** Use `mise` for Java, Node.js, Python, Go, and Rust.
     Do not reintroduce SDKMAN, NVM, rustup, or manual `/usr/local/go`
     installations. Oh My Posh is the default shell prompt; do not reintroduce

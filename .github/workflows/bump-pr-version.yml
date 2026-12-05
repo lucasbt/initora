@@ -50,8 +50,8 @@ jobs:
           elif [[ "$SOURCE_BRANCH" =~ ^(feature|feat|minor)/ ]]; then
             minor=$((minor + 1))
             patch=0
-          elif [[ "$SOURCE_BRANCH" =~ ^(docs|documentation)/ ]]; then
-            echo "Documentation change only. Skipping update."
+          elif [[ "$SOURCE_BRANCH" =~ ^(docs|documentation|ci)/ ]]; then
+            echo "Documentation or CI change only. Skipping update."
             exit 0
           else
             patch=$((patch + 1))

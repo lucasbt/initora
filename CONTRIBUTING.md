@@ -25,8 +25,12 @@ Every pull request into `main` must come from a branch that starts with one of t
 |---|---|---|
 | `major/`, `release/` | **MAJOR** | Changes that break backward compatibility or official releases |
 | `feature/`, `feat/`, `minor/` | **MINOR** | New functionality, non-breaking features |
-| `bugfix/`, `fix/`, `hotfix/`, `chore/`, `ci/` | **PATCH** | Bug fixes, small adjustments, maintenance and CI/workflow tasks |
-| `docs/`, `documentation/` | **NONE** | Documentation updates only (skips version bump and release) |
+| `bugfix/`, `fix/`, `hotfix/` | **PATCH** | Bug fixes and small adjustments to what users receive |
+| `chore/` | **PATCH** | Cleanup or maintenance of code or data users receive that neither fixes nor adds anything (refactors, dead code, updating a package list) |
+| `docs/`, `documentation/` | **NONE** | Documentation only: README, `.agents/`, `CONTRIBUTING.md` (skips version bump and release) |
+| `ci/` | **NONE** | Workflows and CI only: `.github/` (skips version bump and release) |
+
+If a change touches both CI or docs and code users receive, use the prefix for the code (`fix/`, `feature/`): a `ci/` or `docs/` branch is never released.
 
 **Examples:**
 
@@ -69,7 +73,7 @@ Navigate to the **Branches** tab in the repository, locate your branch, click th
 1. You create a branch using one of the valid prefixes above and open a pull request into `main`.
 2. GitHub Actions validates the branch name as soon as the PR is opened (via `Validate Branch Name` workflow).
 3. When the PR is merged:
-   - If the branch starts with `docs/` or `documentation/`, the workflow safely terminates without any versioning or release changes.
+   - If the branch starts with `docs/`, `documentation/`, or `ci/`, the workflow safely terminates without any versioning or release changes.
    - For all other valid prefixes, the `version` file is bumped automatically.
    - The updated `version` file is committed to the PR branch by the `Bump Version on PR` workflow. The commit message must not contain `[skip ci]`: GitHub then skips the `pull_request` `closed` event and the release workflow never runs.
    - A new tag (e.g. `v1.4.0`) is created on that commit.
