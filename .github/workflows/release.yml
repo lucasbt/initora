@@ -42,7 +42,14 @@ jobs:
           fi
 
           TAG="v${NEW_VERSION}"
-          
+
+          # Two PRs merged close together can carry the same bumped version.
+          # Warn and skip instead of failing on the duplicate tag.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::warning::Release $TAG already exists; skipping. The next PR will bump to a new version."
+            exit 0
+          fi
+
           # 1. Create custom header with PR details
           {
             echo "## 🚀 What's New in $TAG"
