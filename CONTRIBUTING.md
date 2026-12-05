@@ -71,7 +71,7 @@ Navigate to the **Branches** tab in the repository, locate your branch, click th
 3. When the PR is merged:
    - If the branch starts with `docs/` or `documentation/`, the workflow safely terminates without any versioning or release changes.
    - For all other valid prefixes, the `version` file is bumped automatically.
-   - The updated `version` file is committed directly to `main` with a `[skip ci]` tag to avoid loops.
+   - The updated `version` file is committed to the PR branch by the `Bump Version on PR` workflow. The commit message must not contain `[skip ci]`: GitHub then skips the `pull_request` `closed` event and the release workflow never runs.
    - A new tag (e.g. `v1.4.0`) is created on that commit.
    - A rich GitHub Release is published containing details about the PR author, original title, and an automated changelog of commits and contributors.
 
