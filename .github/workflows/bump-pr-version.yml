@@ -19,6 +19,10 @@ jobs:
           # Check out the PR's source branch, not main
           ref: ${{ github.event.pull_request.head.ref }}
           fetch-depth: 0
+          # Push the bump as the token owner instead of github-actions[bot]: runs
+          # triggered by the bot's push wait for manual approval. Falls back to
+          # the default token when the secret is not set.
+          token: ${{ secrets.RELEASE_BOT_TOKEN || github.token }}
 
       - name: Configure Git
         run: |

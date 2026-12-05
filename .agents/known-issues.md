@@ -306,3 +306,9 @@ continue; rerun `initora install dev-tools` to retry.
   `[skip ci]`, and the source branch should be kept until the `Automated
   Release` run finishes; deleting it at once may drop the run. If a release is
   missing, create it by hand with `gh release create` at the bump commit.
+- **Bump commit and workflow approval.** A bump pushed by `github-actions[bot]`
+  re-triggers the PR workflows as `action_required`, waiting for a maintainer to
+  approve. `bump-pr-version.yml` pushes with the `RELEASE_BOT_TOKEN` secret (a
+  fine-grained PAT with `Contents: Read and write` on this repository) to avoid
+  that. If the secret is missing or expired, it falls back to `GITHUB_TOKEN` and
+  the approval prompt returns.
